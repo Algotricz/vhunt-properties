@@ -59,7 +59,7 @@ Set `PUBLIC_GTM_ID` (or `PUBLIC_GA4_ID`) and `PUBLIC_META_PIXEL_ID`. Tags load o
 
 ## Before launch — client checklist
 - [ ] Verify phone/WhatsApp, official email and business address in `site.ts`
-- [ ] Official logo (SVG). Replace the temporary wordmark in `src/components/Logo.astro` and `public/favicon.svg`
+- [x] Official logo added (`public/brand/`). An SVG master would still help for print and signage
 - [ ] Real photos for every property, plus exact coordinates (`mapQuery: "lat,lng"`)
 - [ ] Confirm VH-L002 (Scott College) ₹17 lakh pricing unit
 - [ ] Confirm availability, prices and approvals for all four listings

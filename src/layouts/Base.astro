@@ -35,7 +35,7 @@ const org = {
   name: SITE.name,
   slogan: SITE.tagline,
   url: Astro.site?.href,
-  logo: new URL('/favicon.svg', Astro.site).href,
+  logo: new URL('/brand/logo.png', Astro.site).href,
   image: ogImage,
   telephone: SITE.phone,
   email: SITE.email,
@@ -63,7 +63,10 @@ const GSC = import.meta.env.PUBLIC_GSC_VERIFICATION;
     <link rel="alternate" hreflang="x-default" href={canonical} />
     {noindex && <meta name="robots" content="noindex, follow" />}
     <meta name="theme-color" content="#082645" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" as="image" href="/brand/logo.webp" type="image/webp" fetchpriority="high" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     {GSC && <meta name="google-site-verification" content={GSC} />}
 
