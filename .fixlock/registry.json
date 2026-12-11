@@ -1,4 +1,229 @@
 {
   "version": 2,
-  "locks": []
+  "locks": [
+    {
+      "id": "FEAT-001",
+      "type": "feature",
+      "title": "add official V Hunt logo, favicons and share image",
+      "reason": "Auto-locked from commit 5261154: feat: add official V Hunt logo, favicons and share image",
+      "file": "public/favicon.ico",
+      "snippet": [
+        "\u0000\u0000\u0001\u0000\u0003\u0000\u0010\u0010\u0000\u0000\u0000\u0000 \u0000�\u0002\u0000\u00006\u0000\u0000\u0000  \u0000\u0000\u0000\u0000 \u0000�\u0007\u0000\u00004\u0003\u0000\u000000\u0000\u0000\u0000\u0000 \u0000�\r\u0000\u0000\u001b\u000b\u0000\u0000�PNG\r",
+        "\u001a",
+        "\u0000\u0000\u0000\rIHDR\u0000\u0000\u0000\u0010\u0000\u0000\u0000\u0010\b\u0006\u0000\u0000\u0000\u001f��a\u0000\u0000\u0002�IDATx^m�]kTW\u0014����9s�\u0019Ǥ�&\u0013�C\u0007�)�\u0005�\u0004",
+        "z\u0011)\u001a�O(R�\u0007-�\u000bŋ��\u000b����\u000fz�RJ�^4H��V�E\u0011�0�2�\u00182��4Nf��9{oٓLb�/l6\u0007γ��]�\u0016����Ǩ�\u0012g��l���\u0003��`\u0019k?o/�}!�3\u001f�藂E�u\"\"����N�\u001eyA\"� @�\u000b0�~$��U���8k�*]\u00076\u0005� \u0019K\u001c��Bj��)��h�h5��� c\"��=Q��ސ�����poy\u0017W*1��AEP\u0015\u000e������^~4��W[c\u001a(��\u0006,T\u0003b�a*\\��{\r��Vyk�\u0011k\u001b!*~",
+        "K�\u0019�?[��\u0007792�\u0004��So�s�Z\u000f��q�_��\\��:i��əu^+�1.\"�\"�9��w�\\�0���:hV%�����2��g!��!n=\\cjQ(\u001d{��+w��1��R�������|w�H0<\u0000�\u0016?��6\u0017���\t\u00153��_��i�r�\u001d�\u0014��,\u0019&��G-���q��A�Л��G\u0001�m(7�\f!�\r��E\u000eMOP,�ܭ\u001d`$��kKm>��@3\u0015���\u0014��X�SM8>=�ʳ6���X�_JC+�}�q~�@#U\u00062����\u0004^�\u0014&��[�ԕ�\u0007)��L�����\"f?\u001b��j��Ø͖ރ��L�\u001d㹔�o'|=?H\u001a�\u0014;�a@�8�|�S�$��-س�kܓ\bO[0_��wC�e~i7�+#,��9���-\u0019\u0002q;\u001dAzQ\u0016�1笵V�\u001b���_Dj �#2X�����-�-�ꜫ*\"�\u0010i/�����\u0015*�N�\u0007\u0007ڇq\u001e��g�}�+g�'\u000e�����j}W\u000f��;iъg<�\u001c\u0010�5E6qjY\u0000\u0000\u0000\u0000IEND�B`��PNG\r",
+        "\u001a",
+        "\u0000\u0000\u0000\rIHDR\u0000\u0000\u0000 \u0000\u0000\u0000 \b\u0006\u0000\u0000\u0000szz�\u0000\u0000\u0007�IDATx^ŗ[l\u001cW\u0019�眙٫��:v|���s�5ih\u000b\"\\\u0012�BUiI�",
+        "P_PK�>T\u0005$x�xE�\u0004B\u0010)}\u0003T�4\u0014��R��\u0011Tm�6Js%i\u001c\u001c;�\u001d_���ݙ9\u0007�Y'q�4.\u0010���j��|���?����\u0004\u0001\u0018o��UH�\u0019a�����\b�f��7\u0018\u0013\u001a!{�p\u000e���.v\u001c>�S�m�c�c+v|OJ�M)�3B�t�ȣ���6�m�a�,�嶑\u0013[������5a�>\u000e\u0010�ȣ��\b�!D�\b�\u0003��Bǡ\u0017����\u0015��YdSe_���\u001fG\u0014�-�\u0018���\u0003��y�\"d\u0005�\u001f",
+        ")n��\u000f��\u0011�\\�����m ļT",
+        "\u001c�u�r+,�c�~X`�A�b1�WI��~hf\r\u00184\u0002)g\u0017��� Ԡ��u���\u0004k���7\u0005RX\u0006��DFCc�y�\u0011�zk�Q���%\b\b48B���(\u0002\u001fb�O�\u0000FxHe�Ґ�\u0004S3p}R[�\u001f͌\u0001�\u00114U*B\u001d��5�cf�\b]�Q���\rYk�9��6�&Y��\rQR�\\\u0019��~�������&\u001e�\u0001��1��\u0016�:���H�7�\u0019gp\\�����&�s������q��\\'�̥;��'��0��qT��6�3���I��\u0014˳\u0005VV����\t{s����۫?˺��������~F�:^|����\"ɤ�\u00061\u00176#���/�\u000eY_���˸˫��u�U�\\7I\\a\u000brC\\\u0002�1�<Å�8#a�dBqv\"�?.U�8�Nf�\u0004�E�dj\u0013�h����A�H+�a\u001d(\u0006�����>w\u0005w)\f�+��>E\r¾`��E$$\u0003qWs�j",
+        "�(�s2C��8��ۑ�",
+        "�Zj���<����*��U�$ڒ<M$� p���klj\u001bb,QƁ�\u0013����\\�!��0ρȉْ�!\u001c�O�)��L8\f\u0005��v\fS�\\@޳�Tc%kj���\u0003\u0003��K�53E\u000f?t�M��iŃ�\u000b<��",
+        "����C5\u001c��d�xQ�o�f\t���3�\u001a�5�1�'����q���\u0004�'N��*��kIT$ٵ�*k�\u000b,J����q~�;���k�3��?��⥓�u��C�(*I�\u0015Ӂ��kn���L(�9֝ �v\u0018�+��\u0019�]\u001d\"8}",
+        "�����S����g�#�\u0003}�\f\u000e���9ɗ�r|c}'�\u0013�y��\fC�!h�ӹ%L�\u000eJ���v�b̅�1Ź�\u0004\u001b�g�\u001eu�/����ߨ�g\u000b�i=jp�m��\u001c]���JCJ\u0018�h.�~�\u0012I��q\u001d���G6��I<�\u001a��Y%��\u001d��;8`a;]<�9ޕ�mS\u001e�pq8�����k4>�\u0010��\u000f�\u001e���+.�=Y��BÒ\u0014�<���Œ'�������s��G\u0014�_��9 �\\�R/x�D�� 8ړ�K\rE:G]��\u0012����Wm�v�",
+        "��~�LH˚66�Աs{���\u0015Ξ<�\u0019�eG9{�ndd����<*�\u0002\u0011o�q���\u0004�Č/yl�\u0018�ȓr\u0003*�(M-u��y\u001fC=\u001fB����j�\u001c\r9}�",
+        "_���ڲ\u001cA��\u001f����\u0001��g��\u0003}�o�\b�x�4Qo(���\tt�2Z�M���e�\u001aA]�@��\u0003��Ogh�����)�n���S���s�)\u00115���\u0016\u000b���\u0001C�\r��q��*~�h��;�\u0007'�1�*v}�H�\u0015�%��k��V\u0019T�Z��/�K�N�<\u0019����\u001d\u001d(uKC.'i�V<��0˲S�:ix�t\f\u0013dX�x��Ε�o�\u0014�G�H����bw3��}7��ŝmp��\u0003����\u0016+\u001cvm-��\u0003�w\b����r�C��䋆\u0004c��k\u000f5���m\u001381B�a�o�8=`p\\�1�N�9�m\u0006�Bs\u0005As��ѵ�L��<�J��\\�d:�?\u0007�\u0005���q\u0016%\\��\u000e�.�IԦ��\f��y�W��\u0004n\u001a���\u001cU��1\u0011�R\u0005�`S����\u0002��\u0011�mϒ3.�2?J�#���r2ICsE���\u001c��y��0�exi��~\u0012�;�G���v;\u001b��u�F���å�8�Ɖ�(�\u0006\\���\u0011\u001c�bs�\u0004+�5$7mE�-�C���]\u0016�^�f�vJ㠝\u0006J�q:!��>\tqO\u0010CG#�\\�Z��������r#�ܒe��>���8pܥ/�$���f\u0001\u0017�1\"ֶ�G\bQ?;U",
+        "�D)���B(���\u0004\u001d\u0016\u0011h�\u0013�4M�\u0011Ѵk��Bȃ\be�E_�\\�\u001a\u001ar��\u0013�E��jwb���m����R\u0017��D�Q��CJ\u0010�b!��4���+��\u0005��.&RZN�-�]G>4��H(��qf�X��\u0001���ϱ\\��rG�S{GӺ�\u001b�^C9�\rQ�UX�G��k��r޼��?���\u0006\u0016�e݅q�}\u0000\u0000\u0000\u0000IEND�B`��PNG\r",
+        "\u001a",
+        "\u0000\u0000\u0000\rIHDR\u0000\u0000\u00000\u0000\u0000\u00000\b\u0006\u0000\u0000\u0000W\u0002��\u0000\u0000\r�IDATx^՚{p\\�}�?�>wW���V\u000f��,?�<\u001cLp����\r��\f$�0�0�\u0002S2I:�δʹ�1MK�t&�?JB)��\f�@x�\u0010;v����\u0006ll�![�,ٲdi�վ��{�霻�ma�B�\u000e�\u001d�V�{����\u001e��X�,�a�OB}�]y뭠�\u0016�u�:�������\u00031�\u0004;A<�\u001dڼ���9�\u001a�\u001c��\u0007�\u0015\u001b�Q��\u001ep\u000b�\u0000%k�O\u0003z�\u0019\u000e�E��/ʇ��u�\u0010F���\u001b-M�]��>%��B\u0018���B�a��i�<\u000e���9FV\u0012q�4P�yw���\u001af�_T�+��\ba~Z�?\u0014J�\ba\b�\u00162���\u001d���{dB��\rW���\u000b%\u0005(Q��g\u0011ږ�B\u0018*\f��~�w\"��\u0010��aX(m-�U��\u0018\u0011Gð\"����|�FaX?GI���ѝ�\u0000\u0012a\u0018J\u0006�\f�qOmӣ���@i3�",
+        "��\u0012J���ɚ�\u0018�\u0003�\u000b�\u001f���͈<�~����p�QX?G�?��N���ad'�)I4w\u001d�:���\u000f(U\u0001�<)fX�w�,z�_R;Om�@��z����\u0014n\\��|$�\u0010|O���\u001f}�y[��ۂx\\D�?͹�B\b;�I��a�*�+\u0016zT�",
+        "�Rئ�D`Z&�\u0005�m�e\u0013�:�r�RU��3\u0011қ>�B\u0014*�esz\"�+o\u0014�Ï�l�v�h�ZlX�b�E\u001c�B���.�\u0014�b\u0016G�\u0014[�\u0006۞�C!��0��7р��*F\u0010�q,Z\u0013>���\u0013����º*��}�/�h�p3��]��Eq���-8�\u0012��)��b�\u0018�\u0019.����F\u000e\f�Ȅ>�,k�E�/��?Z�=\u001dp��qn�\u001a�.\u001db�4a�}|��\"��\u0007׉E��qV\u0000��a�И``ĉ>L�6��\u000b\b\u0019��_�$��{�����\u001fx�;�/#��[�A?^)�\\\u0018!��\u0013\u0016]~����;,�x�c�SMC\u000bX���Ǵ��d��5�qL�G�f�B����xҌE\u001a��9\rLñ@ص\u001b<i�}(��W�h���\u0017�l��\u0014�7dqݒ\u001e�/{\u0007��q\u001a��-9ڼ",
+        "�\u0019���q��h��&#�>�\u0015�6H~�\u0011\u001a\u001b\u0015,\u0010�t��/^��U�y5BiG�m�\u0005q?rO��",
+        "l��O����\u0010\u0012*�H��t�bp�e��\fg����\u001a�d\u001dF}=�\u0019A�.���!n�ҧT60�|�(����n\u001a�7\u0016�\u0010�B�v�ޝe�gK���M �����>Z\u000ba���g��x=����)Z�6�S\u000e��$Ǐ�ȿ�\u001e\"�A�gH4���,�\u0019E���\u0010�\u00199�ŌH\u000bY*�lZS��N����\"A__\u0003[_�9<�f�hG�v��.�7Z���d�`�\t��T�\u0018)9�y6�\u0005�� �ؾ#��",
+        "��\r�Z�4'�����S�u]\u001e�31�6�sFD�\u0016�|C��\u001d \f\u0014u�\u0006z�)�L�S2!3<�l����p)F�bc��\u0007�E\u0005И���\u000e�X�@Q�L�Ťg��8�\u0017B�{\u000e!�+��\u0015����V\u0007Ӫ��+\u0007Y�\t�W\u000b\u0012��O�����RѧT1�땊ɽ�X�\u001a��B4�x��VzO",
+        "&C�ђMB��\u0007T9'\u0001t�rmũ3\u0016\u0007rut���\u0017,�U�\\�d2H3��p`",
+        "�W#\u001aڈe�H6ڴ�Ǹ��\u001c\u00016�\u0017p���<��*~gC�\u001f��Z\u001e{8E�\u000b��2y�\u000bǑ�B]7��W�����g���S.�\t�0\u0014����\u0000\u001a:��\\ɶ�\t2YSg�Lj\u0001*\u0016��ɸ�R}�U�ׁ�,G4�Pߐ���m�\u0007��J�?i��\u001bJ�����LMp���lLl\u0003+ƃ�Y FH.�\u001c\u0019�䙗S�\u0006\u0014�\u000e\t\u0007���\u001fL�rVT� �~\u001c\fS;\u001a��h\u001d7wNrxȤ\u0018��i\u0001�i&�N���vX�[��(V&G:_&\u001c���kG�s��\u001f=3�[�V�����%ҿ���",
+        "7���Ny\u0004�\u0016\u001e��6J�b��\u0014K!�m�J\u0007�q̰��%�4欁�\u0017$$b�]�1�M&.\u0019/[�W\u001cƦLF�i�ﾄ:���JT}#�L\u0002a��[0�\u0015K��rS;��P�/]Z�o��滷�!nJ\u001a�\u0005��\u0012��O�xkw\u0001e�ihk���+�ͯ,��G\u0002�x(O�$f��O���\u0003\u0003�\u001dHq�j�C�\u0016\u0013�>\u001b\u001c\u00121\u0010A�ů���m����X�1�3\u0015��\"�n���d�S�\u0018\u001a���o\u001f`��\t&",
+        "\tD�`�5\f\u0014\u0017��rY���I\\q\u0002��\u0018#��<��\u00020��",
+        "�\u001ed\"�b�'�\u0003t�.�\f�6O+\u0005&�`q}��T���*�n��w�\u0011��\u0002��S=1H��\u0012���߿q\t/n�㤪T�$��,wޒ��[]:;C\u0016f�2uj�S���\u001e���f�w\u0007\u001b96�`�3�S�||b\r�8��H^ٟ�;�J\f�`�jc\u0017e\u0014��X\u0002��\u0015�\\�\rD*�\u0019\u001f�����`���F�UG7�����<��N�/��x�\u0001��?���\u0014��xo����K�w�\u00043�6%�\u0015^Pv�K\u0000\r���\u000b\u0006;\u0006R\\�:��\u0011\u001bW��J\u0010�@�� �\u001d{Y~�",
+        "�����\u0015��o�h���W�xA#V5��7v��?\u000e\u0013��!B��L�0���ޱ�DL�8W�|\u0000�2�\u0019�XP\r\u0005߹~��Q���d�\u0001�1�z�'\u0011O�u�W�;�OCS�\u0017V�8F\u001d��*�y5�3?�d�R���\u001f�\"�%\u001b�S�Տ\u0017��~�\t�Ɯ�{^�yk@#�K$�r8�ז��wȊv1_�in�����`�Ɗ���r.�oq\u0018\u001e(�\u001c+��1'�i��Z\u001f��\u0015���H��ˋx��A>�8��\u0012>D�9C�\u0018qW�;���b�0%��2n_o���ӈ���}�e�j�>,��\u001e��[�t%�n�sť.7�\u001c�\u00146�h�����g�Np:p�RE\u0015���k\t���\f%rJ���ɣ�J.o=���\u0001��a��\u0016�Q�����\u0005�\u001e�\u0003�Uk%���Q6\\��'�qRi�F\u0017�?y���A������9�a��\u0000�X\u0000;��O������\u0019\u0019����.��[\u0012\u0015F-I�Tu�m�����5�~\u000fN���!±0�\u0016A,��`\tO�@���IF�,&s#?/\u0013һ^�%���\u001a�#_>�S\u001a���3<�s9_��@6Y%T\u0012��T�a`�\u0001\u0006��H�6��#@��\u001d|+N���wވ��\u0017�c(��\u000f\u0014V���\rsր�u\u001d̊EASS��o�dm�I~�b���YE9p\u0010f�k\u0003.w]Rd�I\u0013;&q-p�\u0012=[{�x�\u001b��\u0010Z(aa9��T�'\u001e륯PK��j:3�S.���0T�<�/�1����\u0018�ϱ��<�w!�\u0010ԹU�l������q�\\P�R��\u0015А��#�\u0018;��J��",
+        "&�>VL���9�=�生�Ps7�\u0019\\T\u0003�|��I�|�K>��\u0004\u000f>\u0017��d\u000bN,�.V��C]/k�ǝ�-��Ysm��d��\u001b�I�d\u001b�\u0018\u0003{PK֠�A,V�w�d��q\u0006�\f\u0015O��s7�9\t��X�S\\�a����۽Uv\f4`8\u0006u\t?�&\u0011��M��\u0015?9��/�9F%\f��{,h���\u0013��<�e�U]�<?�щ\u0018�E'���ӝ�H\u0013�\u000f\u000b$\\�\u001d�;\u0013�oo���$�\u0004��nVՎ�\u000fB�\r\t[�3\u001c�Ӎ�n/�R_!�\"Q�\u000b�u�\u0018�f��>š#>{��1�1և<l\u000e�H\u0001t����b�T�����I82�\t.��6��\u001b��{[�4�\\��#qy7Υ�5��$��ޓ�\u001c�2Q6��a:�LH)�?:\u0003���\u0006\u001d\u0018\u000b�()\u0012�n��97�����(V\u0004�})�t7\u0011�U��VP=\u0018c��6��;��ĭ`V�����/b�7�a�K��yg\rz�����|lSC��\u0017�#\u0010*@I]��F���\rlc�}�\u000b��\u0003\u0002\u0019�[J\b=�\\��Z�g\u0007{3}���׈�\u0019��E�W=\u000f�URӣۋ��GC\u000f\u0007\fS\t�S\u000f",
+        "��\u001ep�!u���",
+        "3/��I�̨a�\u0010����O\u0018ޑm[��vLK\u000f�f�k�Eh���\f�k�Q\u0014",
+        "�z\b)�Z���\u001a��\u0005��Z��AĹf�w�zު���0m3r�Ϣ&\"NBh���欹\u001b3c{=��a�~�\u0011�\u0004��uڤ��k�>�r�8\t#�\u001c�)���#>�_��@���}���\u0000B�=9��g�\u0000\u0000\u0000\u0000IEND�B`�"
+      ],
+      "owner": "AbinandhMJ",
+      "issue": null,
+      "test": null,
+      "date": "2026-12-11",
+      "source": {
+        "commit": "5261154eb212ca2f33da8312181657e19c6b92d7",
+        "auto": true
+      }
+    },
+    {
+      "id": "FEAT-002",
+      "type": "feature",
+      "title": "add official V Hunt logo, favicons and share image",
+      "reason": "Auto-locked from commit 5261154: feat: add official V Hunt logo, favicons and share image",
+      "file": "src/components/Header.astro",
+      "snippet": [
+        "  .hdr__in { display: flex; align-items: center; gap: 1.5rem; height: 84px; }"
+      ],
+      "owner": "AbinandhMJ",
+      "issue": null,
+      "test": null,
+      "date": "2026-12-11",
+      "source": {
+        "commit": "5261154eb212ca2f33da8312181657e19c6b92d7",
+        "auto": true
+      }
+    },
+    {
+      "id": "FEAT-003",
+      "type": "feature",
+      "title": "add official V Hunt logo, favicons and share image",
+      "reason": "Auto-locked from commit 5261154: feat: add official V Hunt logo, favicons and share image",
+      "file": "src/components/Listings.astro",
+      "snippet": [
+        "  .flt { position: sticky; top: 104px; background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 1.4rem; }"
+      ],
+      "owner": "AbinandhMJ",
+      "issue": null,
+      "test": null,
+      "date": "2026-12-11",
+      "source": {
+        "commit": "5261154eb212ca2f33da8312181657e19c6b92d7",
+        "auto": true
+      }
+    },
+    {
+      "id": "FEAT-004",
+      "type": "feature",
+      "title": "add official V Hunt logo, favicons and share image",
+      "reason": "Auto-locked from commit 5261154: feat: add official V Hunt logo, favicons and share image",
+      "file": "src/components/Logo.astro",
+      "snippet": [
+        "// Official V Hunt Properties logo. `light` = version for dark backgrounds (footer)."
+      ],
+      "owner": "AbinandhMJ",
+      "issue": null,
+      "test": null,
+      "date": "2026-12-11",
+      "source": {
+        "commit": "5261154eb212ca2f33da8312181657e19c6b92d7",
+        "auto": true
+      },
+      "match": "text"
+    },
+    {
+      "id": "FEAT-005",
+      "type": "feature",
+      "title": "add official V Hunt logo, favicons and share image",
+      "reason": "Auto-locked from commit 5261154: feat: add official V Hunt logo, favicons and share image",
+      "file": "src/components/Logo.astro",
+      "snippet": [
+        "const src = light ? '/brand/logo-dark' : '/brand/logo';",
+        "const [w, h] = light ? [560, 325] : [400, 201];"
+      ],
+      "owner": "AbinandhMJ",
+      "issue": null,
+      "test": null,
+      "date": "2026-12-11",
+      "source": {
+        "commit": "5261154eb212ca2f33da8312181657e19c6b92d7",
+        "auto": true
+      }
+    },
+    {
+      "id": "FEAT-006",
+      "type": "feature",
+      "title": "add official V Hunt logo, favicons and share image",
+      "reason": "Auto-locked from commit 5261154: feat: add official V Hunt logo, favicons and share image",
+      "file": "src/components/Logo.astro",
+      "snippet": [
+        "  <picture>",
+        "    <source srcset={`${src}.webp`} type=\"image/webp\" />",
+        "    <img src={`${src}.png`} alt=\"V Hunt Properties — Find • Buy • Grow\" width={w} height={h} decoding=\"async\" fetchpriority={light ? 'low' : 'high'} loading={light ? 'lazy' : 'eager'} />",
+        "  </picture>"
+      ],
+      "owner": "AbinandhMJ",
+      "issue": null,
+      "test": null,
+      "date": "2026-12-11",
+      "source": {
+        "commit": "5261154eb212ca2f33da8312181657e19c6b92d7",
+        "auto": true
+      }
+    },
+    {
+      "id": "FEAT-007",
+      "type": "feature",
+      "title": "add official V Hunt logo, favicons and share image",
+      "reason": "Auto-locked from commit 5261154: feat: add official V Hunt logo, favicons and share image",
+      "file": "src/components/Logo.astro",
+      "snippet": [
+        "  .logo { display: inline-flex; align-items: center; line-height: 0; }",
+        "  .logo img { height: 66px; width: auto; }",
+        "  .logo--light img { height: auto; width: 220px; }",
+        "  @media (max-width: 1040px) { .logo img { height: 52px; } }"
+      ],
+      "owner": "AbinandhMJ",
+      "issue": null,
+      "test": null,
+      "date": "2026-12-11",
+      "source": {
+        "commit": "5261154eb212ca2f33da8312181657e19c6b92d7",
+        "auto": true
+      }
+    },
+    {
+      "id": "FEAT-008",
+      "type": "feature",
+      "title": "add official V Hunt logo, favicons and share image",
+      "reason": "Auto-locked from commit 5261154: feat: add official V Hunt logo, favicons and share image",
+      "file": "src/layouts/Base.astro",
+      "snippet": [
+        "  logo: new URL('/brand/logo.png', Astro.site).href,"
+      ],
+      "owner": "AbinandhMJ",
+      "issue": null,
+      "test": null,
+      "date": "2026-12-11",
+      "source": {
+        "commit": "5261154eb212ca2f33da8312181657e19c6b92d7",
+        "auto": true
+      }
+    },
+    {
+      "id": "FEAT-009",
+      "type": "feature",
+      "title": "add official V Hunt logo, favicons and share image",
+      "reason": "Auto-locked from commit 5261154: feat: add official V Hunt logo, favicons and share image",
+      "file": "src/layouts/Base.astro",
+      "snippet": [
+        "    <link rel=\"icon\" href=\"/favicon.ico\" sizes=\"48x48\" />",
+        "    <link rel=\"icon\" href=\"/favicon-32.png\" type=\"image/png\" sizes=\"32x32\" />",
+        "    <link rel=\"apple-touch-icon\" href=\"/apple-touch-icon.png\" />",
+        "    <link rel=\"preload\" as=\"image\" href=\"/brand/logo.webp\" type=\"image/webp\" fetchpriority=\"high\" />"
+      ],
+      "owner": "AbinandhMJ",
+      "issue": null,
+      "test": null,
+      "date": "2026-12-11",
+      "source": {
+        "commit": "5261154eb212ca2f33da8312181657e19c6b92d7",
+        "auto": true
+      }
+    },
+    {
+      "id": "FEAT-010",
+      "type": "feature",
+      "title": "add official V Hunt logo, favicons and share image",
+      "reason": "Auto-locked from commit 5261154: feat: add official V Hunt logo, favicons and share image",
+      "file": "src/pages/properties/[slug].astro",
+      "snippet": [
+        "  .pd__side { position: sticky; top: 104px; }"
+      ],
+      "owner": "AbinandhMJ",
+      "issue": null,
+      "test": null,
+      "date": "2026-12-11",
+      "source": {
+        "commit": "5261154eb212ca2f33da8312181657e19c6b92d7",
+        "auto": true
+      }
+    }
+  ]
 }

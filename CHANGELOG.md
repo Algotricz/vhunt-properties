@@ -6,6 +6,16 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 ## [Unreleased]
 
 ### Added
+- add official V Hunt logo, favicons and share image (FEAT-001, @AbinandhMJ)
+- add official V Hunt logo, favicons and share image (FEAT-002, @AbinandhMJ)
+- add official V Hunt logo, favicons and share image (FEAT-003, @AbinandhMJ)
+- add official V Hunt logo, favicons and share image (FEAT-004, @AbinandhMJ)
+- add official V Hunt logo, favicons and share image (FEAT-005, @AbinandhMJ)
+- add official V Hunt logo, favicons and share image (FEAT-006, @AbinandhMJ)
+- add official V Hunt logo, favicons and share image (FEAT-007, @AbinandhMJ)
+- add official V Hunt logo, favicons and share image (FEAT-008, @AbinandhMJ)
+- add official V Hunt logo, favicons and share image (FEAT-009, @AbinandhMJ)
+- add official V Hunt logo, favicons and share image (FEAT-010, @AbinandhMJ)
 - V Hunt Properties website — Astro static site with listings, details, locations, calculator, blog and lead capture (9323440)
 
 <!-- fixlock:unreleased:end -->
