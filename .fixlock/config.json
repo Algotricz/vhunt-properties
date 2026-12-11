@@ -1,0 +1,75 @@
+{
+  "project": "vhunt",
+  "team": [
+    {
+      "name": "Abi",
+      "github": "AbinandhMJ",
+      "emails": [
+        "abi@algotricz.com"
+      ],
+      "role": "lead"
+    }
+  ],
+  "policies": {
+    "bug": {
+      "onEdit": "ask",
+      "approval": "owner"
+    },
+    "feature": {
+      "onEdit": "warn",
+      "approval": "owner-or-lead"
+    }
+  },
+  "protectedPaths": [],
+  "aiTools": [
+    "claude-code",
+    "codex"
+  ],
+  "changelog": true,
+  "stableCode": {
+    "enabled": true,
+    "onEdit": "ask",
+    "olderThanDays": 7,
+    "minLines": 3
+  },
+  "autoLock": {
+    "enabled": true,
+    "lockFeatures": true,
+    "maxLines": 40
+  },
+  "tracker": null,
+  "ignoreTrivialLines": true,
+  "matching": {
+    "mode": "structural",
+    "renames": "warn",
+    "moves": "review"
+  },
+  "tests": {
+    "run": false,
+    "satisfies": true,
+    "timeout": 600,
+    "commands": {}
+  },
+  "lifecycle": {
+    "reviewAfterDays": null
+  },
+  "alerts": {
+    "enabled": false,
+    "on": [
+      "blocked",
+      "approved",
+      "test-failed",
+      "ai-broken",
+      "merged-blocked"
+    ]
+  },
+  "judge": {
+    "enabled": false,
+    "provider": "anthropic",
+    "model": "",
+    "url": "",
+    "command": "",
+    "timeout": 60,
+    "maxLines": 400
+  }
+}
