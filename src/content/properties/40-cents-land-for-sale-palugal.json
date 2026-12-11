@@ -1,15 +1,24 @@
 {
   "id": "VH-L001",
   "title": "40 Cents Residential Land in Palugal",
+  "images": [
+    {
+      "src": "/uploads/spacious-tropical-residential-land-for-sale.webp",
+      "alt": "40 cents of residential land in Palugal, near the Tamil Nadu–Kerala border. Available as individual plots or as an entire property at ₹3.75 lakhs per cent. Negotiable pricing and flexible purchase options."
+    }
+  ],
   "category": "land",
+  "availability": "available",
   "location": "palugal",
   "locality": "Palugal, near Parassala",
-  "availability": "available",
   "priceTotal": 15000000,
   "pricePerCent": 375000,
   "priceConfirmed": true,
+  "priceNote": "",
   "negotiable": true,
   "sizeCents": 40,
+  "builtUpSqft": null,
+  "bedrooms": null,
   "summary": "A 40-cent parcel available as individual plots or as one property — room for up to five houses, subject to approvals.",
   "description": [
     "This 40-cent parcel in Palugal is offered either as individual plots or as a single property. The land has potential for around five independent houses, subject to the necessary approvals.",
@@ -43,9 +52,11 @@
       "value": "Individual plots or entire property"
     }
   ],
-  "images": [],
+  "videoUrl": "",
+  "brochureUrl": "",
   "mapQuery": "Palugal, Kanyakumari, Tamil Nadu",
   "featured": true,
   "urgent": true,
+  "draft": false,
   "listedAt": "2026-12-01"
 }
