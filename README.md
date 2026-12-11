@@ -2,7 +2,8 @@
 
 **Find • Buy • Grow.** A fast, SEO-first real estate site for V Hunt Properties (Kanyakumari district). It covers Phase 1 of the requirements doc, plus the land calculator, location pages and blog from Phase 3.
 
-- **Stack:** [Astro 5](https://astro.build) static site (zero-JS by default), vanilla CSS design tokens, self-hosted Manrope + Inter, and one serverless lead function.
+- **Stack:** [Astro 5](https://astro.build) static site (zero-JS by default), vanilla CSS design tokens, self-hosted Fraunces + Manrope + Inter, and one serverless lead function.
+- **Admin panel:** [Sveltia CMS](https://sveltiacms.app) at `/admin`. Properties, photos, locations, articles and contact details are managed there (see `docs/admin-panel.md`).
 - **Hosting:** Vercel **or** Cloudflare Pages. The same repo deploys to either.
 - **Pages:** 24 pre-rendered pages, `sitemap-index.xml`, `robots.txt`, JSON-LD (RealEstateAgent, RealEstateListing, BreadcrumbList, FAQPage, Article, ItemList).
 
@@ -28,17 +29,18 @@ npm run build      # outputs dist/
 
 ## Where to edit content
 
+Use the **admin panel at `/admin`**. It writes these files and commits them to GitHub:
+
 | What | File |
 | --- | --- |
-| Phone, WhatsApp, email, address, socials | `src/data/site.ts` (values marked **VERIFY**) |
-| Properties | `src/data/properties.ts` |
-| Locations | `src/data/locations.ts` |
+| Properties + photos | `src/content/properties/<slug>.json` (photos in `public/uploads/`) |
+| Locations | `src/content/locations/<slug>.json` |
+| Contact details, hero & about photos | `src/content/settings/site.json` |
 | Blog articles | `src/content/blog/*.md` |
-| Colours, fonts, spacing | `src/styles/global.css` |
+| Colours, fonts, spacing | `src/styles/global.css` (developers) |
+| Admin fields | `public/admin/config.yml` (developers) |
 
-**Adding a property:** copy an entry in `properties.ts`, give it a new `id` and an SEO slug (e.g. `5-cents-plot-for-sale-marthandam`), and put its photos in `public/properties/<ID>/`. Then list them in `images: [{ src: '/properties/VH-L004/1.webp', alt: '…' }]`. Until it has photos, a card shows a branded "photos coming soon" placeholder. Set `priceConfirmed: false` when the price isn't final. Unconfirmed prices are marked `*` and left out of budget filters.
-
-**Photos:** export them as WebP, about 1600px wide and under 250 KB, so Core Web Vitals stay green.
+A property's file name is its URL slug. Unconfirmed prices (`priceConfirmed: false`) are shown with `*` and left out of budget filters.
 
 ## Leads
 
@@ -60,7 +62,7 @@ Set `PUBLIC_GTM_ID` (or `PUBLIC_GA4_ID`) and `PUBLIC_META_PIXEL_ID`. Tags load o
 ## Before launch — client checklist
 - [ ] Verify phone/WhatsApp, official email and business address in `site.ts`
 - [x] Official logo added (`public/brand/`). An SVG master would still help for print and signage
-- [ ] Real photos for every property, plus exact coordinates (`mapQuery: "lat,lng"`)
+- [ ] Real photos for every property, a homepage hero photo and location photos, uploaded via `/admin`. Add exact coordinates (`lat,lng`) in each property's map field
 - [ ] Confirm VH-L002 (Scott College) ₹17 lakh pricing unit
 - [ ] Confirm availability, prices and approvals for all four listings
 - [ ] Legal review of `/privacy-policy`, `/terms` and blog articles (set `legalReview: true`); add RERA details if applicable
@@ -68,6 +70,6 @@ Set `PUBLIC_GTM_ID` (or `PUBLIC_GA4_ID`) and `PUBLIC_META_PIXEL_ID`. Tags load o
 - [ ] Google Search Console: submit `/sitemap-index.xml`
 
 ## Roadmap (not in this build)
-- **Phase 2:** admin panel + CRM (Supabase: properties, leads, site visits, seller requests, roles). Property data then moves from `properties.ts` to the database, with on-demand rebuilds.
+- **Phase 2:** leads CRM (site visits, seller requests, status pipeline, roles). Property management is already in `/admin`.
 - **Phase 3:** Tamil & Malayalam content (`/ta/`, `/ml/` with hreflang), campaign analytics.
 - **Phase 4:** saved properties, comparison, map browsing.

@@ -1,0 +1,40 @@
+{
+  "id": "VH-L003",
+  "title": "6.5 Cents Prime Land near Derik Junction, Nagercoil",
+  "category": "land",
+  "location": "nagercoil",
+  "locality": "Derik Junction, Nagercoil",
+  "availability": "available",
+  "priceTotal": 17550000,
+  "pricePerCent": 2700000,
+  "priceConfirmed": true,
+  "negotiable": true,
+  "sizeCents": 6.5,
+  "summary": "A compact 6.5-cent plot near Derik Junction in the heart of Nagercoil — ideal for a city home or a long-term holding.",
+  "description": [
+    "This 6.5-cent plot is located near Derik Junction, one of the well-connected parts of Nagercoil town.",
+    "With an asking price of ₹27 lakh per cent (₹1,75,50,000 in total, negotiable), it suits buyers looking for a central address for their own home or as an investment."
+  ],
+  "highlights": [
+    "Central Nagercoil location",
+    "Asking price ₹27 lakh per cent, negotiable",
+    "Own house or investment"
+  ],
+  "landmarks": [
+    "Derik Junction"
+  ],
+  "idealFor": [
+    "Own house",
+    "Investment"
+  ],
+  "facts": [
+    {
+      "label": "Land area",
+      "value": "6.5 cents (2,831.4 sq. ft.)"
+    }
+  ],
+  "images": [],
+  "mapQuery": "Derik Junction, Nagercoil",
+  "featured": true,
+  "listedAt": "2026-12-03"
+}

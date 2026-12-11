@@ -1,19 +1,11 @@
 // Company details. Values marked VERIFY must be confirmed by the client before launch.
+// Contact details and site images are edited in /admin → src/content/settings/site.json.
+// Values still to be verified by the client: phone/WhatsApp, email, full address, hours.
+import settings from '../content/settings/site.json';
+
 export const SITE = {
-  name: 'V Hunt Properties',
-  tagline: 'Find • Buy • Grow',
-  phone: '+919486600014', // VERIFY
-  phoneDisplay: '+91 94866 00014', // VERIFY
-  whatsapp: '919486600014', // VERIFY — digits only, used for wa.me links
-  email: 'hello@vhuntproperties.com', // VERIFY — official email pending
-  address: 'Nagercoil, Kanyakumari District, Tamil Nadu', // VERIFY — full business address pending
-  hours: 'Mon – Sat, 9:00 AM – 7:00 PM', // VERIFY
+  ...settings,
   areaServed: ['Nagercoil', 'Palugal', 'Kiliyoor', 'Marthandam', 'Kanyakumari District', 'Tamil Nadu–Kerala border'],
-  social: {
-    instagram: 'https://www.instagram.com/vhuntproperties',
-    threads: 'https://www.threads.net/@vhuntproperties',
-    facebook: 'https://www.facebook.com/share/1CczwoDuus/',
-  },
   defaultTitle: 'Land & Houses in Kanyakumari | V Hunt Properties',
   defaultDescription:
     'Discover lands, residential plots and houses for sale in Nagercoil, Marthandam and Kanyakumari. Explore properties and book your site visit.',

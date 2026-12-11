@@ -1,0 +1,59 @@
+{
+  "id": "VH-H001",
+  "title": "4 Bedroom Independent House in Kiliyoor",
+  "category": "house",
+  "location": "kiliyoor",
+  "locality": "Kiliyoor",
+  "availability": "available",
+  "priceTotal": 6500000,
+  "pricePerCent": null,
+  "priceConfirmed": true,
+  "negotiable": false,
+  "sizeCents": 8.5,
+  "builtUpSqft": 1000,
+  "bedrooms": 4,
+  "summary": "An independent 4-bedroom house on 8.5 cents with attached bathrooms and a spacious backyard, close to Kiliyoor Bus Stand.",
+  "description": [
+    "A ready independent house in Kiliyoor on an 8.5-cent plot, with 1,000 sq. ft. of built-up area, four bedrooms — each with an attached bathroom — and a spacious backyard.",
+    "Daily needs are close at hand: Kiliyoor Bus Stand, the Taluk Office and VAO Office are nearby, along with Tamil Nadu Grama Bank (Tholayavattam) and IOB (Maankarai)."
+  ],
+  "highlights": [
+    "4 bedrooms, all with attached bathrooms",
+    "8.5 cents plot with spacious backyard",
+    "1,000 sq. ft. built-up area",
+    "Near bus stand, Taluk & VAO offices, banks"
+  ],
+  "landmarks": [
+    "Kiliyoor Bus Stand",
+    "Taluk Office",
+    "VAO Office",
+    "Tamil Nadu Grama Bank – Tholayavattam",
+    "IOB – Maankarai"
+  ],
+  "idealFor": [
+    "Family home",
+    "Ready to move"
+  ],
+  "facts": [
+    {
+      "label": "Plot area",
+      "value": "8.5 cents (3,702.6 sq. ft.)"
+    },
+    {
+      "label": "Built-up area",
+      "value": "1,000 sq. ft."
+    },
+    {
+      "label": "Bedrooms",
+      "value": "4 (all with attached bathrooms)"
+    },
+    {
+      "label": "Outdoor space",
+      "value": "Spacious backyard"
+    }
+  ],
+  "images": [],
+  "mapQuery": "Kiliyoor Bus Stand, Kanyakumari",
+  "featured": true,
+  "listedAt": "2026-12-04"
+}

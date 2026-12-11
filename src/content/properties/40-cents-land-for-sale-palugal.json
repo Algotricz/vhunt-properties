@@ -1,0 +1,51 @@
+{
+  "id": "VH-L001",
+  "title": "40 Cents Residential Land in Palugal",
+  "category": "land",
+  "location": "palugal",
+  "locality": "Palugal, near Parassala",
+  "availability": "available",
+  "priceTotal": 15000000,
+  "pricePerCent": 375000,
+  "priceConfirmed": true,
+  "negotiable": true,
+  "sizeCents": 40,
+  "summary": "A 40-cent parcel available as individual plots or as one property — room for up to five houses, subject to approvals.",
+  "description": [
+    "This 40-cent parcel in Palugal is offered either as individual plots or as a single property. The land has potential for around five independent houses, subject to the necessary approvals.",
+    "It sits close to everyday essentials on the Tamil Nadu–Kerala border, with Karakonam Medical College, churches, a school and Parassala Junction nearby — a practical choice for families building a home or for investors planning a small layout."
+  ],
+  "highlights": [
+    "Buy the full 40 cents or individual plots",
+    "Potential for five houses (subject to approvals)",
+    "Asking price ₹3.75 lakh per cent, negotiable",
+    "Close to medical college, school and junction"
+  ],
+  "landmarks": [
+    "Karakonam Medical College",
+    "CSI Ebenezer Church",
+    "St. Thomas Church",
+    "School nearby",
+    "Parassala Junction"
+  ],
+  "idealFor": [
+    "Own house",
+    "Plotted investment",
+    "Builders"
+  ],
+  "facts": [
+    {
+      "label": "Land area",
+      "value": "40 cents (17,424 sq. ft.)"
+    },
+    {
+      "label": "Sale options",
+      "value": "Individual plots or entire property"
+    }
+  ],
+  "images": [],
+  "mapQuery": "Palugal, Kanyakumari, Tamil Nadu",
+  "featured": true,
+  "urgent": true,
+  "listedAt": "2026-12-01"
+}

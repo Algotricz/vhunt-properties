@@ -1,0 +1,190 @@
+# V Hunt Properties — admin panel (Sveltia CMS). Docs: https://sveltiacms.app/docs
+# Every "Save" commits to GitHub; Vercel / Cloudflare then rebuilds the site (about 1 minute).
+backend:
+  name: github
+  repo: Algotricz/vhunt-properties
+  branch: main
+  # For staff logins without GitHub tokens, deploy the Sveltia CMS Authenticator
+  # (Cloudflare Worker) and put its URL here — see docs/admin-panel.md
+  # base_url: https://vhunt-cms-auth.<your-account>.workers.dev
+  commit_messages:
+    create: 'content: add {{collection}} "{{slug}}"'
+    update: 'content: update {{collection}} "{{slug}}"'
+    delete: 'content: delete {{collection}} "{{slug}}"'
+    uploadMedia: 'content: upload "{{path}}"'
+    deleteMedia: 'content: delete "{{path}}"'
+
+site_url: https://vhuntproperties.com
+display_url: https://vhuntproperties.com
+logo:
+  src: /brand/logo.png
+
+media_folder: public/uploads
+public_folder: /uploads
+
+media_libraries:
+  default:
+    config:
+      max_file_size: 20000000
+      slugify_filename: true
+      # Photos are converted to WebP and resized in the browser before upload,
+      # so phone photos (5–10 MB) become ~200–400 KB and the site stays fast.
+      transformations:
+        raster_image:
+          format: webp
+          quality: 82
+          width: 2000
+          height: 2000
+
+slug:
+  encoding: ascii
+  clean_accents: true
+
+collections:
+  # ───────────────────────────── PROPERTIES ─────────────────────────────
+  - name: properties
+    label: Properties
+    label_singular: Property
+    description: Land, plots and houses. The first photo is used as the cover image.
+    icon: home_work
+    folder: src/content/properties
+    format: json
+    extension: json
+    create: true
+    delete: true
+    identifier_field: title
+    slug: '{{title}}'
+    summary: '{{id}} · {{title}} · {{availability}}'
+    sortable_fields:
+      fields: [listedAt, title, id, priceTotal]
+      default: { field: listedAt, direction: descending }
+    view_filters:
+      filters:
+        - { name: land, label: Land, field: category, pattern: land }
+        - { name: houses, label: Houses, field: category, pattern: house }
+        - { name: available, label: Available, field: availability, pattern: available }
+        - { name: sold, label: Sold, field: availability, pattern: sold }
+    preview_path: properties/{{slug}}
+    fields:
+      - { name: id, label: Property ID, widget: string, hint: 'e.g. VH-L005 (land) or VH-H002 (house). Must be unique.', pattern: ['^VH-[A-Z][0-9]{3}$', 'Use the format VH-L001'] }
+      - { name: title, label: Title, widget: string, hint: 'Shown on cards and as the page heading. The web address is made from this when you first save.' }
+      - name: images
+        label: Photos
+        label_singular: Photo
+        widget: list
+        required: false
+        hint: Drag to reorder. The first photo is the cover. Upload real photos of this property only.
+        summary: '{{fields.alt}}'
+        fields:
+          - { name: src, label: Photo, widget: image, choose_url: false }
+          - { name: alt, label: Description, widget: string, hint: 'What the photo shows, e.g. "Front view of the 4-bedroom house in Kiliyoor"' }
+      - { name: category, label: Category, widget: select, options: [{ label: 'Land / Plot', value: land }, { label: 'Independent House', value: house }, { label: Commercial, value: commercial }], default: land }
+      - { name: availability, label: Availability, widget: select, options: [{ label: Available, value: available }, { label: Reserved, value: reserved }, { label: Sold, value: sold }], default: available }
+      - { name: location, label: Location, widget: relation, collection: locations, value_field: '{{slug}}', search_fields: [name], display_fields: [name] }
+      - { name: locality, label: Locality / area, widget: string, hint: 'e.g. Scott Nagar, Nagercoil' }
+      - { name: priceTotal, label: Total price (₹), widget: number, value_type: int, required: false, min: 0, hint: 'Full rupees, no commas. 6500000 = ₹65 lakh · 15000000 = ₹1.5 crore' }
+      - { name: pricePerCent, label: Price per cent (₹), widget: number, value_type: int, required: false, min: 0, hint: 'Land only. 375000 = ₹3.75 lakh per cent' }
+      - { name: priceConfirmed, label: Price confirmed with owner, widget: boolean, default: true, hint: 'Turn off if the price is not final. It will show with * and be left out of budget filters.' }
+      - { name: priceNote, label: Price note, widget: string, required: false, hint: 'Shown when the price is not confirmed, e.g. "Pricing unit being confirmed — call to verify"' }
+      - { name: negotiable, label: Price negotiable, widget: boolean, default: true }
+      - { name: sizeCents, label: Land size (cents), widget: number, value_type: float, required: false, min: 0, step: 0.5 }
+      - { name: builtUpSqft, label: Built-up area (sq. ft.), widget: number, value_type: int, required: false, min: 0, hint: Houses only }
+      - { name: bedrooms, label: Bedrooms, widget: number, value_type: int, required: false, min: 0, max: 20, hint: Houses only }
+      - { name: summary, label: Short summary, widget: text, hint: 'One or two sentences for cards and Google.' }
+      - { name: description, label: Description paragraphs, label_singular: Paragraph, widget: list, field: { name: paragraph, label: Paragraph, widget: text } }
+      - { name: highlights, label: Highlights, label_singular: Highlight, widget: list, field: { name: item, label: Highlight, widget: string } }
+      - { name: landmarks, label: Nearby landmarks, label_singular: Landmark, widget: list, field: { name: item, label: Landmark, widget: string } }
+      - { name: idealFor, label: Ideal for, label_singular: Use, widget: list, field: { name: item, label: Use, widget: string }, hint: 'e.g. Own house, Investment, Builders' }
+      - name: facts
+        label: Confirmed details
+        label_singular: Detail
+        widget: list
+        required: false
+        hint: Only details confirmed with the owner (road width, facing, water, approvals…).
+        summary: '{{fields.label}}: {{fields.value}}'
+        fields:
+          - { name: label, label: Label, widget: string }
+          - { name: value, label: Value, widget: string }
+      - { name: videoUrl, label: YouTube video (embed URL), widget: string, required: false, hint: 'e.g. https://www.youtube.com/embed/VIDEO_ID' }
+      - { name: brochureUrl, label: Brochure (PDF), widget: file, required: false }
+      - { name: mapQuery, label: Map location, widget: string, required: false, hint: 'Exact "lat,lng" (e.g. 8.1833,77.4119) or a place name' }
+      - { name: featured, label: Show on homepage, widget: boolean, default: false }
+      - { name: urgent, label: Priority sale badge, widget: boolean, default: false }
+      - { name: draft, label: Hide from website (draft), widget: boolean, default: false, required: false }
+      - { name: listedAt, label: Listed on, widget: datetime, time_format: false, format: YYYY-MM-DD, date_format: DD MMM YYYY }
+
+  # ───────────────────────────── LOCATIONS ─────────────────────────────
+  - name: locations
+    label: Locations
+    label_singular: Location
+    icon: location_on
+    folder: src/content/locations
+    format: json
+    extension: json
+    create: true
+    delete: true
+    identifier_field: name
+    slug: '{{name}}'
+    preview_path: locations/{{slug}}
+    fields:
+      - { name: name, label: Name, widget: string }
+      - { name: order, label: Display order, widget: number, value_type: int, default: 10 }
+      - { name: image, label: Photo, widget: image, required: false, choose_url: false, hint: 'A real photo of the area (landmark, street, view).' }
+      - { name: imageAlt, label: Photo description, widget: string, required: false }
+      - { name: headline, label: Page heading, widget: string }
+      - { name: intro, label: Intro paragraphs, label_singular: Paragraph, widget: list, field: { name: paragraph, label: Paragraph, widget: text } }
+      - { name: seoTitle, label: Google title, widget: string, hint: 'Under 60 characters' }
+      - { name: seoDescription, label: Google description, widget: text, hint: 'Under 155 characters' }
+      - { name: keywords, label: Target keywords, widget: list, required: false, field: { name: keyword, label: Keyword, widget: string } }
+
+  # ───────────────────────────── BLOG ─────────────────────────────
+  - name: blog
+    label: Buyer guide
+    label_singular: Article
+    icon: article
+    folder: src/content/blog
+    format: frontmatter
+    extension: md
+    create: true
+    delete: true
+    slug: '{{title}}'
+    preview_path: blog/{{slug}}
+    fields:
+      - { name: title, label: Title, widget: string }
+      - { name: description, label: Summary, widget: text }
+      - { name: category, label: Category, widget: select, options: ['Buyer guide', 'Land basics', 'Locations', 'News'], default: 'Buyer guide' }
+      - { name: pubDate, label: Published, widget: datetime, time_format: false, format: YYYY-MM-DD }
+      - { name: readMinutes, label: Reading time (minutes), widget: number, value_type: int, default: 4 }
+      - { name: legalReview, label: Reviewed by advocate, widget: boolean, default: false, required: false }
+      - { name: draft, label: Draft (hidden), widget: boolean, default: false, required: false }
+      - { name: body, label: Article, widget: markdown }
+
+  # ───────────────────────────── SETTINGS ─────────────────────────────
+  - name: settings
+    label: Site settings
+    icon: settings
+    files:
+      - name: site
+        label: Contact details & site photos
+        file: src/content/settings/site.json
+        format: json
+        fields:
+          - { name: name, label: Company name, widget: string }
+          - { name: tagline, label: Tagline, widget: string }
+          - { name: phone, label: Phone (for calls), widget: string, hint: 'International format, e.g. +919486600014' }
+          - { name: phoneDisplay, label: Phone (as shown), widget: string, hint: 'e.g. +91 94866 00014' }
+          - { name: whatsapp, label: WhatsApp number, widget: string, hint: 'Digits only with country code, e.g. 919486600014' }
+          - { name: email, label: Email, widget: string }
+          - { name: address, label: Address, widget: string }
+          - { name: hours, label: Office hours, widget: string }
+          - name: social
+            label: Social links
+            widget: object
+            fields:
+              - { name: instagram, label: Instagram, widget: string }
+              - { name: facebook, label: Facebook, widget: string }
+              - { name: threads, label: Threads, widget: string }
+          - { name: heroImage, label: Homepage hero photo, widget: image, required: false, choose_url: false, hint: 'Wide landscape photo (land, a finished home, or a Kanyakumari view). At least 2000 px wide.' }
+          - { name: heroImageAlt, label: Hero photo description, widget: string, required: false }
+          - { name: aboutImage, label: About page photo, widget: image, required: false, choose_url: false, hint: 'Team or office photo works best.' }
+          - { name: aboutImageAlt, label: About photo description, widget: string, required: false }
