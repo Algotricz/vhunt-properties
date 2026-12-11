@@ -1,16 +1,24 @@
 {
   "id": "VH-L002",
   "title": "13 Cents Land behind Scott Christian College, Nagercoil",
+  "images": [
+    {
+      "src": "/uploads/prime-residential-land-in-nagercoil.webp",
+      "alt": "13 cents of prime residential land behind Scott Christian College, Nagercoil. Located in the established Scott Nagar neighbourhood, ideal for a spacious independent home or long-term property investment. Contact us for pricing and site visits."
+    }
+  ],
   "category": "land",
+  "availability": "available",
   "location": "nagercoil",
   "locality": "Scott Nagar, Nagercoil",
-  "availability": "available",
-  "priceTotal": 1700000,
-  "pricePerCent": null,
-  "priceConfirmed": false,
+  "priceTotal": null,
+  "pricePerCent": 1700000,
+  "priceConfirmed": true,
   "priceNote": "Pricing unit being confirmed — call to verify",
   "negotiable": true,
   "sizeCents": 13,
+  "builtUpSqft": null,
+  "bedrooms": null,
   "summary": "13 cents in an established residential pocket behind Scott Christian College — suited to building your own home or holding as an investment.",
   "description": [
     "A 13-cent plot located behind Scott Christian College in Nagercoil, within a well-regarded residential neighbourhood close to Scott Nagar CSI Church.",
@@ -36,8 +44,11 @@
       "value": "13 cents (5,662.8 sq. ft.)"
     }
   ],
-  "images": [],
+  "videoUrl": "",
+  "brochureUrl": "",
   "mapQuery": "Scott Christian College, Nagercoil",
   "featured": true,
+  "urgent": false,
+  "draft": false,
   "listedAt": "2026-12-02"
 }
