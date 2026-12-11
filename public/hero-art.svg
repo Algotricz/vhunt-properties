@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 700" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Original line illustration: home, towers and land plots (fallback until a hero photo is uploaded in /admin) -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FBF7EA"/>
+      <stop offset="1" stop-color="#F3EFE4"/>
+    </linearGradient>
+    <linearGradient id="field" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#EFEBDF"/>
+      <stop offset="1" stop-color="#E7E2D3"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="700" fill="url(#sky)"/>
+  <!-- sun -->
+  <circle cx="455" cy="150" r="58" fill="#F6E7B3" fill-opacity=".55"/>
+  <circle cx="455" cy="150" r="58" stroke="#C9A227" stroke-width="1.5"/>
+  <!-- distant hills -->
+  <path d="M0 455 C90 405 160 420 230 440 S380 400 450 420 560 440 600 425 V700 H0Z" fill="#E9E4D6"/>
+  <path d="M0 455 C90 405 160 420 230 440 S380 400 450 420 560 440 600 425" stroke="#082645" stroke-opacity=".18" stroke-width="1.2"/>
+  <!-- land plots in perspective -->
+  <path d="M0 500 H600 V700 H0Z" fill="url(#field)"/>
+  <g stroke="#082645" stroke-opacity=".35" stroke-width="1.2" stroke-dasharray="5 7">
+    <path d="M300 500 L40 700"/><path d="M300 500 L170 700"/><path d="M300 500 L430 700"/><path d="M300 500 L560 700"/>
+    <path d="M150 560 H450"/><path d="M85 615 H515"/><path d="M30 665 H570"/>
+  </g>
+  <!-- towers -->
+  <g stroke="#082645" stroke-width="2">
+    <rect x="330" y="175" width="78" height="325" fill="#FFFFFF"/>
+    <rect x="420" y="245" width="64" height="255" fill="#FFFFFF"/>
+  </g>
+  <g stroke="#C9A227" stroke-width="2">
+    <path d="M350 200 V480"/><path d="M369 200 V480"/><path d="M388 200 V480"/>
+    <path d="M438 270 V480"/><path d="M456 270 V480"/><path d="M466 270 V480"/>
+  </g>
+  <!-- house -->
+  <g stroke="#082645" stroke-width="2.2">
+    <path d="M112 500 V372 H342 V500" fill="#FFFFFF"/>
+    <path d="M92 382 L227 268 L362 382" />
+    <path d="M118 372 L227 282 L336 372" stroke="#C9A227" stroke-width="2"/>
+    <rect x="203" y="316" width="48" height="40" fill="#FFFFFF"/>
+    <path d="M227 316 V356 M203 336 H251"/>
+    <rect x="140" y="410" width="54" height="46" fill="#FFFFFF"/>
+    <path d="M167 410 V456 M140 433 H194"/>
+    <rect x="252" y="414" width="50" height="86" fill="#FBF7EA"/>
+    <circle cx="292" cy="459" r="2.2" fill="#082645" stroke="none"/>
+  </g>
+  <!-- ground line -->
+  <path d="M40 500 H560" stroke="#082645" stroke-width="2"/>
+  <!-- palm -->
+  <g stroke="#082645" stroke-width="2">
+    <path d="M520 500 C516 450 512 410 522 360"/>
+    <path d="M522 360 C500 350 480 356 468 370 M522 360 C540 342 562 342 576 352 M522 360 C512 340 494 330 476 332 M522 360 C540 352 560 362 566 382 M522 360 C526 340 540 326 556 322"/>
+  </g>
+  <!-- location pin on a plot -->
+  <g transform="translate(212 580)">
+    <path d="M0 -34 C-14 -34 -24 -24 -24 -11 C-24 6 0 24 0 24 C0 24 24 6 24 -11 C24 -24 14 -34 0 -34Z" fill="#D4AF37" stroke="#A8841F" stroke-width="1.5"/>
+    <circle cx="0" cy="-12" r="7" fill="#FFFFFF"/>
+    <ellipse cx="0" cy="30" rx="16" ry="4" fill="#082645" fill-opacity=".15"/>
+  </g>
+</svg>

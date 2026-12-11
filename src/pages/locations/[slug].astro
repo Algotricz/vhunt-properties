@@ -17,6 +17,9 @@ const others = LOCATIONS.filter((x) => x.slug !== l.slug);
 ---
 <Base title={l.seoTitle} description={l.seoDescription} schema={breadcrumbs(Astro.site, [{ label: 'Locations', href: '/locations' }, { label: l.name, href: `/locations/${l.slug}` }])}>
   <PageHero title={l.headline} lead={l.intro[0]} crumbs={[{ label: 'Locations', href: '/locations' }, { label: l.name }]} eyebrow={`${l.name} · Kanyakumari district`} />
+  {l.image && (
+    <div class="container loc-hero"><img src={l.image} alt={l.imageAlt || l.name} width="1600" height="700" fetchpriority="high" decoding="async" /></div>
+  )}
 
   <section class="section">
     <div class="container">
@@ -49,6 +52,9 @@ const others = LOCATIONS.filter((x) => x.slug !== l.slug);
   </section>
 </Base>
 <style>
+  .loc-hero { margin-top: 2rem; }
+  .loc-hero img { width: 100%; aspect-ratio: 21 / 8; object-fit: cover; border-radius: var(--radius-lg); }
+  @media (max-width: 700px) { .loc-hero img { aspect-ratio: 4 / 3; } }
   .req { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 2rem; padding: 2rem; }
   @media (max-width: 860px) { .req { grid-template-columns: 1fr; } }
   .others { display: flex; flex-wrap: wrap; gap: 0.6rem; }

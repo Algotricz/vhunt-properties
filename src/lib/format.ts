@@ -13,7 +13,7 @@ export function inr(n: number | null | undefined): string {
 /** Full Indian grouping: ₹1,75,50,000 */
 export const inrFull = (n: number) => `₹${Math.round(n).toLocaleString('en-IN')}`;
 
-const trim = (x: number) => (Math.round(x * 100) / 100).toString();
+const trim = (x: number) => (Math.round(x * 1000) / 1000).toString();
 
 export const sqft = (cents: number) =>
   (Math.round(cents * SQFT_PER_CENT * 10) / 10).toLocaleString('en-IN');

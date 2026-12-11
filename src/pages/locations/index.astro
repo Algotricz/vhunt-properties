@@ -19,7 +19,7 @@ import { breadcrumbs } from '../../lib/schema';
         const n = byLocation(l.slug).length;
         return (
           <a class="lc card" href={`/locations/${l.slug}`} data-reveal={i}>
-            <Icon name="pin" size={26} />
+            {l.image ? <img class="lc__img" src={l.image} alt={l.imageAlt || l.name} loading="lazy" decoding="async" width="800" height="500" /> : <Icon name="pin" size={26} />}
             <h2>{l.name}</h2>
             <p>{l.intro[0]}</p>
             <span>{n ? `${n} propert${n === 1 ? 'y' : 'ies'}` : 'New listings soon'} <Icon name="arrow" size={16} /></span>
@@ -33,7 +33,9 @@ import { breadcrumbs } from '../../lib/schema';
 <style>
   .lc { display: grid; gap: 0.5rem; align-content: start; padding: 1.75rem; text-decoration: none; color: var(--ink); transition: all 0.35s var(--ease); }
   .lc > :global(svg) { color: var(--gold-600); }
-  .lc h2 { font-size: 1.4rem; margin: 0.3rem 0 0; }
+  .lc { overflow: hidden; }
+  .lc__img { width: calc(100% + 3.5rem); max-width: none; margin: -1.75rem -1.75rem 0.75rem; aspect-ratio: 16 / 10; object-fit: cover; }
+  .lc h2 { font-size: 2rem; margin: 0.3rem 0 0; }
   .lc p { color: var(--muted); margin: 0; }
   .lc span { display: inline-flex; gap: 0.35rem; align-items: center; margin-top: 0.6rem; font: 700 0.9rem/1 var(--font-head); color: var(--navy); }
   .lc:hover { transform: translateY(-3px); box-shadow: var(--shadow); }

@@ -9,6 +9,7 @@ interface Props { property: Property; reveal?: number }
 const { property: p, reveal } = Astro.props;
 const url = `/properties/${p.slug}`;
 const loc = getLocation(p.location);
+const photos = p.images.length;
 ---
 <article
   class="pc"
@@ -25,66 +26,63 @@ const loc = getLocation(p.location);
   <a class="pc__media" href={url} tabindex="-1" aria-hidden="true">
     <PropertyMedia property={p} />
     <div class="pc__badges">
-      <span class="badge badge--navy">{p.id}</span>
       {p.urgent && <span class="badge badge--gold">Priority sale</span>}
+      {p.availability !== 'available' && <span class="badge">{p.availability === 'reserved' ? 'Reserved' : 'Sold'}</span>}
     </div>
-    <span class:list={['badge pc__avail', { 'badge--success': p.availability === 'available' }]}><span class="dot"></span>{p.availability === 'available' ? 'Available' : p.availability === 'reserved' ? 'Reserved' : 'Sold'}</span>
+    {photos > 1 && <span class="pc__count"><Icon name="grid" size={13} />{photos}</span>}
   </a>
   <div class="pc__body">
-    <p class="pc__cat">{categoryLabel(p.category)} · <Icon name="pin" size={14} /> {loc?.name}</p>
+    <div class="pc__meta">
+      <span>{categoryLabel(p.category)}</span>
+      <span class="pc__loc"><Icon name="pin" size={13} />{loc?.name}</span>
+    </div>
     <h3 class="pc__title"><a href={url}>{p.title}</a></h3>
     <ul class="pc__stats">
-      {p.sizeCents && <li><Icon name="area" size={16} />{p.sizeCents} cents <span>({sqft(p.sizeCents)} sq. ft.)</span></li>}
-      {p.bedrooms && <li><Icon name="bed" size={16} />{p.bedrooms} BHK</li>}
-      {p.builtUpSqft && <li><Icon name="ruler" size={16} />{p.builtUpSqft.toLocaleString('en-IN')} sq. ft. built-up</li>}
+      {p.sizeCents && <li><strong>{p.sizeCents}</strong> cents<span> · {sqft(p.sizeCents)} sq. ft.</span></li>}
+      {p.bedrooms && <li><strong>{p.bedrooms}</strong> bedrooms</li>}
+      {p.builtUpSqft && <li><strong>{p.builtUpSqft.toLocaleString('en-IN')}</strong> sq. ft. built</li>}
     </ul>
     <div class="pc__foot">
       <div class="pc__price">
         <strong>{priceLabel(p)}</strong>
         <small>
-          {p.pricePerCent ? `${inr(p.pricePerCent)} / cent` : p.priceConfirmed ? 'Total price' : 'Unit being confirmed'}
+          {p.pricePerCent ? `${inr(p.pricePerCent)} per cent` : p.priceConfirmed ? 'Total price' : 'Price unit being confirmed'}
           {p.negotiable && ' · Negotiable'}
         </small>
       </div>
-      <div class="pc__actions">
-        <a class="pc__wa" href={waLink(`Hi, I'm interested in ${p.id} – ${p.title}. Please share details.`)} target="_blank" rel="noopener" aria-label={`WhatsApp about ${p.id}`} data-track="whatsapp_click" data-property-id={p.id}><Icon name="chat" /></a>
-        <a class="btn btn--sm" href={url}>View<Icon name="arrow" size={16} /></a>
-      </div>
+      <a class="pc__wa" href={waLink(`Hi, I'm interested in ${p.id} – ${p.title}. Please share details.`)} target="_blank" rel="noopener" aria-label={`WhatsApp about ${p.id}`} data-track="whatsapp_click" data-property-id={p.id}><Icon name="chat" size={18} /></a>
     </div>
   </div>
 </article>
 
 <style>
-  .pc { display: flex; flex-direction: column; background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease), border-color 0.3s; }
-  .pc:hover { transform: translateY(-4px); box-shadow: var(--shadow); border-color: #d9dde3; }
-  .pc__media { position: relative; display: block; aspect-ratio: 16 / 10.5; overflow: hidden; }
-  .pc__media :global(.pm) { transition: transform 0.8s var(--ease); }
-  .pc:hover .pc__media :global(.pm) { transform: scale(1.04); }
-  .pc__badges { position: absolute; top: 0.85rem; left: 0.85rem; display: flex; gap: 0.4rem; }
-  .pc__avail { position: absolute; top: 0.85rem; right: 0.85rem; }
-  .pc__body { display: flex; flex-direction: column; flex: 1; padding: 1.2rem 1.25rem 1.25rem; }
-  .pc__cat { display: flex; align-items: center; gap: 0.3rem; margin: 0 0 0.45rem; font-size: 0.82rem; color: var(--muted); }
-  .pc__title { font-size: 1.12rem; margin-bottom: 0.8rem; }
-  .pc__title a { color: var(--navy); text-decoration: none; }
+  .pc { position: relative; display: flex; flex-direction: column; }
+  .pc__media { position: relative; display: block; text-decoration: none; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--radius); isolation: isolate; }
+  .pc__media :global(.pm) { transition: transform 1.2s var(--ease); }
+  .pc:hover .pc__media :global(.pm) { transform: scale(1.045); }
+  .pc__badges { position: absolute; top: 1rem; left: 1rem; display: flex; gap: 0.4rem; z-index: 1; }
+  .pc__count { position: absolute; bottom: 1rem; right: 1rem; z-index: 1; display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.35rem 0.6rem; border-radius: 999px; background: rgba(15, 26, 43, 0.6); color: #fff; font: 600 0.75rem/1 var(--font-head); backdrop-filter: blur(6px); }
+  .pc__body { display: flex; flex-direction: column; flex: 1; padding: 1.25rem 0.15rem 0; }
+  .pc__meta { display: flex; justify-content: space-between; gap: 1rem; margin-bottom: 0.55rem; font: 650 0.7rem/1 var(--font-head); letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold-600); }
+  .pc__loc { display: inline-flex; align-items: center; gap: 0.25rem; color: var(--muted); }
+  .pc__title { font-family: var(--font-display); font-weight: 450; font-size: 1.42rem; line-height: 1.2; letter-spacing: -0.015em; margin-bottom: 0.75rem; }
+  .pc__title a { color: var(--ink); text-decoration: none; background: linear-gradient(var(--gold), var(--gold)) 0 100% / 0 1px no-repeat; transition: background-size 0.5s var(--ease); }
+  .pc:hover .pc__title a { background-size: 100% 1px; }
   .pc__title a::after { content: ''; position: absolute; inset: 0; }
-  .pc { position: relative; }
-  .pc__stats { list-style: none; padding: 0; margin: 0 0 1.1rem; display: flex; flex-wrap: wrap; gap: 0.45rem 1rem; font-size: 0.88rem; color: var(--ink); }
-  .pc__stats li { display: inline-flex; align-items: center; gap: 0.35rem; }
-  .pc__stats :global(svg) { color: var(--gold-600); }
-  .pc__stats span { color: var(--muted); }
-  .pc__foot { margin-top: auto; display: flex; align-items: end; justify-content: space-between; gap: 1rem; padding-top: 1rem; border-top: 1px dashed var(--border); }
-  .pc__price strong { display: block; font: 800 1.35rem/1.1 var(--font-head); color: var(--navy); letter-spacing: -0.02em; }
+  .pc__stats { list-style: none; padding: 0; margin: 0 0 1.1rem; display: flex; flex-wrap: wrap; gap: 0.3rem 1.1rem; font-size: 0.9rem; color: var(--muted); }
+  .pc__stats strong { color: var(--ink); font-weight: 600; }
+  .pc__foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+  .pc__price strong { display: block; font: 700 1.3rem/1.1 var(--font-head); color: var(--navy); letter-spacing: -0.02em; }
   .pc__price small { color: var(--muted); font-size: 0.8rem; }
-  .pc__actions { display: flex; gap: 0.5rem; position: relative; z-index: 1; }
-  .pc__wa { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; color: #128c4a; border: 1.5px solid #cfe9da; background: #f1faf5; }
+  .pc__wa { position: relative; z-index: 1; width: 42px; height: 42px; flex: none; display: grid; place-items: center; border-radius: 50%; color: #128c4a; border: 1px solid #d3eedc; background: #f3fbf6; transition: all 0.25s; }
   .pc__wa:hover { background: #128c4a; color: #fff; }
-  .pc__badges, .pc__avail { z-index: 1; }
 
   /* list view */
-  :global(.is-list) .pc { flex-direction: row; }
-  :global(.is-list) .pc__media { aspect-ratio: auto; width: 38%; min-height: 230px; flex: none; }
+  :global(.is-list) .pc { flex-direction: row; gap: 2rem; align-items: stretch; padding-bottom: 2rem; border-bottom: 1px solid var(--line); }
+  :global(.is-list) .pc__media { aspect-ratio: auto; width: 40%; min-height: 250px; flex: none; }
+  :global(.is-list) .pc__body { padding-top: 0.5rem; }
   @media (max-width: 700px) {
-    :global(.is-list) .pc { flex-direction: column; }
-    :global(.is-list) .pc__media { width: 100%; aspect-ratio: 16 / 10.5; min-height: 0; }
+    :global(.is-list) .pc { flex-direction: column; gap: 0; }
+    :global(.is-list) .pc__media { width: 100%; aspect-ratio: 4 / 3; min-height: 0; }
   }
 </style>

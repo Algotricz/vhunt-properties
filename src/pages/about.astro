@@ -4,6 +4,7 @@ import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icon.astro';
 import CtaBand from '../components/CtaBand.astro';
 import { breadcrumbs } from '../lib/schema';
+import { SITE } from '../data/site';
 const values = [
   { i: 'eye', t: 'Transparency', d: 'Clear information and honest communication at every step.' },
   { i: 'handshake', t: 'Customer satisfaction', d: 'We measure success by buyers who find the right property.' },
@@ -27,6 +28,7 @@ const values = [
         <p>From finding the right property to arranging site visits and facilitating discussions, we aim to simplify the property-buying journey — whether you're building your first home or growing an investment.</p>
       </div>
       <div class="vm">
+        {SITE.aboutImage && <img class="about__img" src={SITE.aboutImage} alt={SITE.aboutImageAlt || 'V Hunt Properties team'} loading="lazy" decoding="async" width="1200" height="900" />}
         <div class="card"><p class="eyebrow">Vision</p><p>To become a trusted real estate discovery and property marketing brand across Kanyakumari and neighbouring regions.</p></div>
         <div class="card"><p class="eyebrow">Mission</p><p>To combine local market knowledge, digital technology, transparent communication and personalised customer assistance.</p></div>
       </div>
@@ -54,10 +56,12 @@ const values = [
 </Base>
 <style>
   .about { display: grid; grid-template-columns: 1.3fr 1fr; gap: 3rem; align-items: start; }
-  .lede { font: 600 1.3rem/1.5 var(--font-head); color: var(--navy); }
+  .lede { font: 400 1.6rem/1.45 var(--font-display); color: var(--ink); letter-spacing: -0.01em; }
   .vm { display: grid; gap: 1rem; }
+  .about__img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-lg); }
   .vm .card { padding: 1.6rem; }
-  .vm .card p:last-child { margin: 0; font-size: 1.05rem; color: var(--navy); font-weight: 500; }
+  .vm .card { background: var(--ivory); border: 0; }
+  .vm .card p:last-child { margin: 0; font: 400 1.25rem/1.45 var(--font-display); color: var(--ink); }
   .val { padding: 1.5rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--ivory); }
   .val :global(svg) { color: var(--gold-600); margin-bottom: 0.7rem; }
   .val p { color: var(--muted); margin: 0; }

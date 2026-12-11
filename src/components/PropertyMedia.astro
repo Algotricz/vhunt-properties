@@ -1,30 +1,28 @@
 ---
 import Icon from './Icon.astro';
 import type { Property } from '../data/properties';
-interface Props { property: Property; eager?: boolean; index?: number; class?: string }
+interface Props { property: Property; eager?: boolean; index?: number; class?: string; sizes?: string }
 const { property: p, eager = false, index = 0, class: cls } = Astro.props;
 const img = p.images[index];
-// Deterministic contour offset so placeholders don't all look identical
+// Deterministic offset so placeholders don't all look identical
 const seed = [...p.id].reduce((a, c) => a + c.charCodeAt(0), 0);
 ---
 {img ? (
-  <img class:list={['pm', cls]} src={img.src} alt={img.alt} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : 'auto'} decoding="async" width="1200" height="800" />
+  <img class:list={['pm', cls]} src={img.src} alt={img.alt || p.title} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : 'auto'} decoding="async" width="1600" height="1067" />
 ) : (
-  <div class:list={['pm pm--ph', `pm--${p.category}`, cls]} style={`--x:${20 + (seed % 60)}%;--y:${(seed * 7) % 80}%`} role="img" aria-label={`${p.title} — photos coming soon`}>
-    <div class="pm__icon"><Icon name={p.category === 'house' ? 'home' : 'land'} size={30} /></div>
-    <span class="pm__note">Actual site photos coming soon</span>
+  <div class:list={['pm pm--ph', cls]} style={`--x:${15 + (seed % 70)}%;--y:${(seed * 7) % 90}%`} role="img" aria-label={`${p.title} — photos coming soon`}>
+    <div class="pm__icon"><Icon name={p.category === 'house' ? 'home' : 'land'} size={26} /></div>
+    <span class="pm__note">Site photos coming soon</span>
   </div>
 )}
 <style>
-  .pm { width: 100%; height: 100%; object-fit: cover; }
+  .pm { width: 100%; height: 100%; object-fit: cover; background: var(--sand); }
   .pm--ph {
-    position: relative; display: grid; place-items: center; align-content: center; gap: 0.7rem;
-    background:
-      radial-gradient(120% 90% at var(--x) var(--y), rgba(212, 175, 55, 0.22), transparent 55%),
-      linear-gradient(150deg, #0d3561, #082645 60%, #051a31);
-    color: var(--gold); overflow: hidden;
+    position: relative; display: grid; place-items: center; align-content: center; gap: 0.8rem;
+    background: radial-gradient(90% 80% at var(--x) var(--y), #fbf7ea, transparent 70%), linear-gradient(160deg, #f6f3ea, #ece8dc);
+    color: var(--navy); overflow: hidden;
   }
-  .pm--ph::before { content: ''; position: absolute; inset: -20%; background: url('/pattern.svg') var(--x) var(--y) / 130% no-repeat; opacity: 0.9; }
-  .pm__icon { position: relative; width: 64px; height: 64px; display: grid; place-items: center; border: 1.5px solid rgba(212, 175, 55, 0.5); border-radius: 50%; background: rgba(5, 26, 49, 0.5); }
-  .pm__note { position: relative; font: 600 0.75rem/1 var(--font-head); letter-spacing: 0.08em; text-transform: uppercase; color: #b9c6d6; }
+  .pm--ph::before { content: ''; position: absolute; inset: -25%; background: url('/pattern-light.svg') var(--x) var(--y) / 120% no-repeat; opacity: 1.6; }
+  .pm__icon { position: relative; width: 62px; height: 62px; display: grid; place-items: center; border: 1px solid rgba(168, 132, 31, 0.45); border-radius: 50%; background: rgba(255, 255, 255, 0.75); color: var(--gold-600); }
+  .pm__note { position: relative; font: 650 0.68rem/1 var(--font-head); letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
 </style>

@@ -33,20 +33,20 @@ const active = (href: string) => path === href || path.startsWith(href + '/');
 </header>
 
 <style>
-  .hdr { position: sticky; top: 0; z-index: 50; background: rgba(248, 247, 242, 0.86); backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px); border-bottom: 1px solid transparent; transition: border-color 0.3s, box-shadow 0.3s; }
-  .hdr.is-scrolled { border-color: var(--border); box-shadow: 0 6px 24px -18px rgba(8, 38, 69, 0.4); }
+  .hdr { position: sticky; top: 0; z-index: 50; background: rgba(255, 255, 255, 0.9); backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px); border-bottom: 1px solid transparent; transition: border-color 0.3s, box-shadow 0.3s; }
+  .hdr.is-scrolled { border-color: var(--line); box-shadow: 0 10px 30px -24px rgba(8, 38, 69, 0.35); }
   .hdr__in { display: flex; align-items: center; gap: 1.5rem; height: 84px; }
   .hdr__nav { display: flex; gap: 0.2rem; margin-left: auto; }
-  .hdr__nav a { padding: 0.5rem 0.7rem; font: 600 0.92rem/1 var(--font-head); color: var(--ink); text-decoration: none; border-radius: 8px; position: relative; }
-  .hdr__nav a:hover { color: var(--navy); background: rgba(8, 38, 69, 0.05); }
-  .hdr__nav a[aria-current] { color: var(--navy); }
-  .hdr__nav a[aria-current]::after { content: ''; position: absolute; left: 0.7rem; right: 0.7rem; bottom: -2px; height: 2px; background: var(--gold); border-radius: 2px; }
+  .hdr__nav a { padding: 0.5rem 0.75rem; font: 550 0.9rem/1 var(--font-head); color: var(--body); text-decoration: none; border-radius: 8px; position: relative; }
+  .hdr__nav a:hover { color: var(--navy); }
+  .hdr__nav a[aria-current] { color: var(--navy); font-weight: 700; }
+  .hdr__nav a[aria-current]::after { content: ''; position: absolute; left: 50%; bottom: -6px; width: 5px; height: 5px; margin-left: -2.5px; background: var(--gold); border-radius: 50%; }
   .hdr__cta { display: flex; align-items: center; gap: 1rem; }
   .hdr__phone { display: inline-flex; align-items: center; gap: 0.4rem; font: 650 0.92rem/1 var(--font-head); color: var(--navy); text-decoration: none; }
-  .hdr__toggle { display: none; margin-left: auto; width: 44px; height: 44px; border: 1px solid var(--border); background: var(--white); border-radius: 12px; color: var(--navy); cursor: pointer; align-items: center; justify-content: center; }
-  .mnav { border-top: 1px solid var(--border); background: var(--ivory); }
+  .hdr__toggle { display: none; margin-left: auto; width: 46px; height: 46px; border: 1px solid var(--line); background: var(--white); border-radius: 12px; color: var(--navy); cursor: pointer; align-items: center; justify-content: center; }
+  .mnav { border-top: 1px solid var(--line); background: var(--white); height: calc(100dvh - 66px); overflow: auto; }
   .mnav nav { display: grid; padding-block: 0.75rem 1.25rem; }
-  .mnav a:not(.btn) { display: flex; justify-content: space-between; align-items: center; padding: 0.95rem 0.25rem; font: 650 1.05rem/1 var(--font-head); color: var(--navy); text-decoration: none; border-bottom: 1px solid var(--border); }
+  .mnav a:not(.btn) { display: flex; justify-content: space-between; align-items: center; padding: 1.1rem 0.25rem; font: 450 1.6rem/1.1 var(--font-display); color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line); }
   .mnav .btn { margin-top: 1rem; }
   @media (max-width: 1180px) { .hdr__phone span { display: none; } }
   @media (max-width: 1040px) {
