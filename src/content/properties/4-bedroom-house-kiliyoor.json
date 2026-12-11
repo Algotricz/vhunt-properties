@@ -1,13 +1,15 @@
 {
   "id": "VH-H001",
   "title": "4 Bedroom Independent House in Kiliyoor",
+  "images": [],
   "category": "house",
+  "availability": "available",
   "location": "kiliyoor",
   "locality": "Kiliyoor",
-  "availability": "available",
-  "priceTotal": 6500000,
+  "priceTotal": 7300000,
   "pricePerCent": null,
   "priceConfirmed": true,
+  "priceNote": "",
   "negotiable": false,
   "sizeCents": 8.5,
   "builtUpSqft": 1000,
@@ -52,8 +54,11 @@
       "value": "Spacious backyard"
     }
   ],
-  "images": [],
+  "videoUrl": "",
+  "brochureUrl": "/uploads/gold-r73-lakhs-price-badge.webp",
   "mapQuery": "Kiliyoor Bus Stand, Kanyakumari",
   "featured": true,
+  "urgent": true,
+  "draft": false,
   "listedAt": "2026-12-04"
 }
