@@ -1,0 +1,36 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import Icon from '../../components/Icon.astro';
+import { breadcrumbs } from '../../lib/schema';
+const posts = (await getCollection('blog', (p) => !p.data.draft)).sort((a, b) => +b.data.pubDate - +a.data.pubDate);
+const fmt = (d: Date) => d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+---
+<Base
+  title="Land Buying Guide for Kanyakumari & Tamil Nadu | V Hunt Properties"
+  description="Plain-language guides for land and house buyers — cents to square feet, plot price calculation, documents to check and more."
+  schema={breadcrumbs(Astro.site, [{ label: 'Buyer guide', href: '/blog' }])}
+>
+  <PageHero eyebrow="Buyer guide" title="Land buying, explained simply" lead="Practical guides to help you buy land and homes in Kanyakumari with confidence." crumbs={[{ label: 'Buyer guide' }]} />
+  <section class="section">
+    <div class="container grid grid--3">
+      {posts.map((p, i) => (
+        <a class="post card" href={`/blog/${p.id}`} data-reveal={i}>
+          <div class="post__meta"><span class="badge">{p.data.category}</span><time datetime={p.data.pubDate.toISOString()}>{fmt(p.data.pubDate)}</time></div>
+          <h2>{p.data.title}</h2>
+          <p>{p.data.description}</p>
+          <span class="post__more">{p.data.readMinutes} min read <Icon name="arrow" size={16} /></span>
+        </a>
+      ))}
+    </div>
+  </section>
+</Base>
+<style>
+  .post { display: grid; align-content: start; gap: 0.7rem; padding: 1.6rem; text-decoration: none; color: var(--ink); transition: all 0.35s var(--ease); }
+  .post:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+  .post__meta { display: flex; justify-content: space-between; align-items: center; font-size: 0.82rem; color: var(--muted); }
+  .post h2 { font-size: 1.2rem; margin: 0.2rem 0 0; }
+  .post p { color: var(--muted); margin: 0; font-size: 0.95rem; }
+  .post__more { display: inline-flex; gap: 0.35rem; align-items: center; font: 700 0.85rem/1 var(--font-head); color: var(--navy); }
+</style>

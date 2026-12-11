@@ -1,0 +1,72 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { NAV, SITE } from '../data/site';
+const path = Astro.url.pathname;
+const active = (href: string) => path === href || path.startsWith(href + '/');
+---
+<header class="hdr" data-hdr>
+  <div class="container hdr__in">
+    <Logo />
+    <nav class="hdr__nav" aria-label="Main">
+      {NAV.map((n) => (
+        <a href={n.href} aria-current={active(n.href) ? 'page' : undefined}>{n.label}</a>
+      ))}
+    </nav>
+    <div class="hdr__cta">
+      <a class="hdr__phone" href={`tel:${SITE.phone}`} data-track="phone_click">
+        <Icon name="phone" size={18} /><span>{SITE.phoneDisplay}</span>
+      </a>
+      <a class="btn btn--sm" href="/contact#visit" data-track="cta_book_visit">Book a site visit</a>
+    </div>
+    <button class="hdr__toggle" type="button" aria-expanded="false" aria-controls="mnav" data-menu>
+      <span class="sr-only">Open menu</span>
+      <Icon name="menu" size={24} />
+    </button>
+  </div>
+  <div class="mnav" id="mnav" hidden>
+    <nav class="container" aria-label="Mobile">
+      {NAV.map((n) => <a href={n.href} aria-current={active(n.href) ? 'page' : undefined}>{n.label}<Icon name="arrow" size={18} /></a>)}
+      <a class="btn btn--gold btn--block" href="/contact#visit">Book a site visit</a>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .hdr { position: sticky; top: 0; z-index: 50; background: rgba(248, 247, 242, 0.86); backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px); border-bottom: 1px solid transparent; transition: border-color 0.3s, box-shadow 0.3s; }
+  .hdr.is-scrolled { border-color: var(--border); box-shadow: 0 6px 24px -18px rgba(8, 38, 69, 0.4); }
+  .hdr__in { display: flex; align-items: center; gap: 1.5rem; height: 74px; }
+  .hdr__nav { display: flex; gap: 0.2rem; margin-left: auto; }
+  .hdr__nav a { padding: 0.5rem 0.7rem; font: 600 0.92rem/1 var(--font-head); color: var(--ink); text-decoration: none; border-radius: 8px; position: relative; }
+  .hdr__nav a:hover { color: var(--navy); background: rgba(8, 38, 69, 0.05); }
+  .hdr__nav a[aria-current] { color: var(--navy); }
+  .hdr__nav a[aria-current]::after { content: ''; position: absolute; left: 0.7rem; right: 0.7rem; bottom: -2px; height: 2px; background: var(--gold); border-radius: 2px; }
+  .hdr__cta { display: flex; align-items: center; gap: 1rem; }
+  .hdr__phone { display: inline-flex; align-items: center; gap: 0.4rem; font: 650 0.92rem/1 var(--font-head); color: var(--navy); text-decoration: none; }
+  .hdr__toggle { display: none; margin-left: auto; width: 44px; height: 44px; border: 1px solid var(--border); background: var(--white); border-radius: 12px; color: var(--navy); cursor: pointer; align-items: center; justify-content: center; }
+  .mnav { border-top: 1px solid var(--border); background: var(--ivory); }
+  .mnav nav { display: grid; padding-block: 0.75rem 1.25rem; }
+  .mnav a:not(.btn) { display: flex; justify-content: space-between; align-items: center; padding: 0.95rem 0.25rem; font: 650 1.05rem/1 var(--font-head); color: var(--navy); text-decoration: none; border-bottom: 1px solid var(--border); }
+  .mnav .btn { margin-top: 1rem; }
+  @media (max-width: 1180px) { .hdr__phone span { display: none; } }
+  @media (max-width: 1040px) {
+    .hdr__nav, .hdr__cta { display: none; }
+    .hdr__toggle { display: inline-flex; }
+    .hdr__in { height: 66px; }
+  }
+</style>
+
+<script>
+  const hdr = document.querySelector<HTMLElement>('[data-hdr]')!;
+  const btn = hdr.querySelector<HTMLButtonElement>('[data-menu]')!;
+  const nav = document.getElementById('mnav')!;
+  const onScroll = () => hdr.classList.toggle('is-scrolled', scrollY > 8);
+  addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+  btn.addEventListener('click', () => {
+    const open = btn.getAttribute('aria-expanded') === 'true';
+    btn.setAttribute('aria-expanded', String(!open));
+    nav.hidden = open;
+    document.body.style.overflow = open ? '' : 'hidden';
+  });
+</script>

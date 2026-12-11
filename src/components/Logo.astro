@@ -1,0 +1,24 @@
+---
+// Temporary wordmark until the client supplies the official logo (spec §24).
+interface Props { light?: boolean }
+const { light = false } = Astro.props;
+---
+<a href="/" class:list={['logo', { 'logo--light': light }]} aria-label="V Hunt Properties — home">
+  <svg viewBox="0 0 64 64" width="38" height="38" aria-hidden="true">
+    <rect width="64" height="64" rx="14" fill={light ? '#ffffff' : '#082645'} />
+    <path d="M14 20 32 46 50 20" fill="none" stroke="#D4AF37" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M24 20 32 12 40 20" fill="none" stroke={light ? '#082645' : '#ffffff'} stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+  </svg>
+  <span class="logo__text">
+    <strong>V Hunt</strong>
+    <small>Properties</small>
+  </span>
+</a>
+<style>
+  .logo { display: inline-flex; align-items: center; gap: 0.6rem; text-decoration: none; }
+  .logo__text { display: grid; line-height: 1; }
+  .logo strong { font: 800 1.2rem/1 var(--font-head); color: var(--navy); letter-spacing: -0.02em; }
+  .logo small { font: 650 0.62rem/1 var(--font-head); color: var(--gold-600); letter-spacing: 0.28em; text-transform: uppercase; margin-top: 4px; }
+  .logo--light strong { color: #fff; }
+  .logo--light small { color: var(--gold); }
+</style>

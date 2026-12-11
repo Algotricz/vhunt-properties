@@ -1,0 +1,229 @@
+---
+import Icon from './Icon.astro';
+import PropertyCard from './PropertyCard.astro';
+import { PROPERTIES, sortLatest, type Category } from '../data/properties';
+import { LOCATIONS } from '../data/locations';
+import { waLink } from '../data/site';
+interface Props { category?: Category }
+const { category } = Astro.props;
+const list = sortLatest(category ? PROPERTIES.filter((p) => p.category === category) : PROPERTIES);
+const budgets = [
+  ['1000000', '₹10 lakh'], ['2500000', '₹25 lakh'], ['5000000', '₹50 lakh'], ['7500000', '₹75 lakh'],
+  ['10000000', '₹1 crore'], ['15000000', '₹1.5 crore'], ['20000000', '₹2 crore'],
+];
+---
+<div class="lst container" data-listings data-fixed-category={category ?? ''}>
+  <aside class="flt" aria-label="Filters" data-filters>
+    <div class="flt__head">
+      <h2>Filters</h2>
+      <button type="button" class="flt__reset" data-reset>Reset</button>
+    </div>
+    <form data-filter-form>
+      {!category && (
+        <fieldset class="field">
+          <legend class="label">Category</legend>
+          <div class="seg">
+            <label><input type="radio" name="category" value="" checked /><span>All</span></label>
+            <label><input type="radio" name="category" value="land" /><span>Land</span></label>
+            <label><input type="radio" name="category" value="house" /><span>Houses</span></label>
+          </div>
+        </fieldset>
+      )}
+      <div class="field">
+        <label for="f-loc">Town / locality</label>
+        <select class="input" id="f-loc" name="location">
+          <option value="">All locations</option>
+          {LOCATIONS.map((l) => <option value={l.slug}>{l.name}</option>)}
+        </select>
+      </div>
+      <div class="field">
+        <span class="label">Budget</span>
+        <div class="pair">
+          <select class="input" name="min" aria-label="Minimum budget"><option value="">Min</option>{budgets.map(([v, l]) => <option value={v}>{l}</option>)}</select>
+          <select class="input" name="max" aria-label="Maximum budget"><option value="">Max</option>{budgets.map(([v, l]) => <option value={v}>{l}</option>)}</select>
+        </div>
+        <span class="hint">Listings with unconfirmed prices are hidden when a budget is set.</span>
+      </div>
+      <div class="field">
+        <span class="label">Land size (cents)</span>
+        <div class="pair">
+          <input class="input" type="number" name="cmin" min="0" step="0.5" placeholder="Min" aria-label="Minimum cents" inputmode="decimal" />
+          <input class="input" type="number" name="cmax" min="0" step="0.5" placeholder="Max" aria-label="Maximum cents" inputmode="decimal" />
+        </div>
+      </div>
+      {category !== 'land' && (
+        <>
+          <div class="field">
+            <label for="f-beds">Bedrooms</label>
+            <select class="input" id="f-beds" name="beds">
+              <option value="">Any</option><option value="1">1+</option><option value="2">2+</option><option value="3">3+</option><option value="4">4+</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-sqft">Built-up area (min sq. ft.)</label>
+            <input class="input" id="f-sqft" type="number" name="sqft" min="0" step="100" placeholder="e.g. 800" inputmode="numeric" />
+          </div>
+        </>
+      )}
+      <div class="field">
+        <label for="f-av">Availability</label>
+        <select class="input" id="f-av" name="availability">
+          <option value="">All</option><option value="available" selected>Available</option><option value="reserved">Reserved</option><option value="sold">Sold</option>
+        </select>
+      </div>
+      <button type="button" class="btn btn--block flt__apply" data-close-filters>Show results</button>
+    </form>
+  </aside>
+
+  <div class="res">
+    <div class="res__bar">
+      <p class="res__count" aria-live="polite"><strong data-count>{list.length}</strong> <span data-count-label>properties</span></p>
+      <div class="res__tools">
+        <button type="button" class="btn btn--sm btn--ghost res__filters" data-open-filters><Icon name="search" size={16} />Filters</button>
+        <label class="sr-only" for="sort">Sort by</label>
+        <select class="input res__sort" id="sort" data-sort>
+          <option value="latest">Latest</option>
+          <option value="price-asc">Price: low to high</option>
+          <option value="price-desc">Price: high to low</option>
+        </select>
+        <div class="view" role="group" aria-label="View">
+          <button type="button" aria-pressed="true" data-view="grid" aria-label="Grid view"><Icon name="grid" size={18} /></button>
+          <button type="button" aria-pressed="false" data-view="list" aria-label="List view"><Icon name="list" size={18} /></button>
+        </div>
+      </div>
+    </div>
+    <div class="grid grid--2 res__grid" data-grid>
+      {list.map((p) => <PropertyCard property={p} />)}
+    </div>
+    <div class="empty card" data-empty hidden>
+      <Icon name="search" size={28} />
+      <h3>No exact matches right now</h3>
+      <p>New properties come in every week. Share your requirement and we'll call you when something fits.</p>
+      <div class="empty__btns">
+        <a class="btn btn--gold" href="/contact">Share my requirement</a>
+        <a class="btn btn--wa" href={waLink('Hi V Hunt Properties, I could not find a matching property. My requirement: ')} target="_blank" rel="noopener" data-track="whatsapp_click"><Icon name="chat" />WhatsApp</a>
+        <button type="button" class="btn btn--ghost" data-reset>Clear filters</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .lst { display: grid; grid-template-columns: 280px 1fr; gap: 2rem; padding-block: 2.5rem 4rem; align-items: start; }
+  .flt { position: sticky; top: 92px; background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 1.4rem; }
+  .flt__head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+  .flt__head h2 { font-size: 1.1rem; margin: 0; }
+  .flt__reset { border: 0; background: none; color: var(--gold-600); font: 700 0.85rem/1 var(--font-head); cursor: pointer; }
+  .flt form { display: grid; gap: 1.1rem; }
+  fieldset { border: 0; padding: 0; margin: 0; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+  .seg { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--ivory); border: 1px solid var(--border); border-radius: 10px; padding: 3px; }
+  .seg input { position: absolute; opacity: 0; }
+  .seg span { display: block; text-align: center; padding: 0.55rem 0; border-radius: 8px; font: 600 0.88rem/1 var(--font-head); color: var(--muted); cursor: pointer; }
+  .seg input:checked + span { background: var(--navy); color: #fff; }
+  .seg input:focus-visible + span { outline: 2px solid var(--gold); }
+  .flt__apply, .res__filters { display: none; }
+
+  .res__bar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.25rem; flex-wrap: wrap; }
+  .res__count { margin: 0; color: var(--muted); }
+  .res__count strong { color: var(--navy); font-family: var(--font-head); font-size: 1.1rem; }
+  .res__tools { display: flex; gap: 0.6rem; align-items: center; }
+  .res__sort { min-height: 40px; padding-block: 0.4rem; width: auto; font-size: 0.9rem; }
+  .view { display: flex; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: #fff; }
+  .view button { width: 40px; height: 38px; display: grid; place-items: center; border: 0; background: none; color: var(--muted); cursor: pointer; }
+  .view button[aria-pressed='true'] { background: var(--navy); color: #fff; }
+  .grid--2 { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+  .res__grid.is-list { grid-template-columns: 1fr; }
+  .empty { text-align: center; padding: 2.5rem 1.5rem; display: grid; justify-items: center; gap: 0.4rem; }
+  .empty > :global(svg) { color: var(--gold-600); }
+  .empty p { color: var(--muted); max-width: 440px; }
+  .empty__btns { display: flex; gap: 0.6rem; flex-wrap: wrap; justify-content: center; }
+
+  @media (max-width: 980px) {
+    .lst { grid-template-columns: 1fr; padding-top: 1.5rem; }
+    .flt { position: fixed; inset: auto 0 0 0; top: auto; z-index: 80; max-height: 85vh; overflow: auto; border-radius: 20px 20px 0 0; transform: translateY(105%); transition: transform 0.4s var(--ease); box-shadow: var(--shadow-lg); padding-bottom: calc(1.4rem + env(safe-area-inset-bottom)); }
+    .flt.is-open { transform: none; }
+    .flt__apply, .res__filters { display: inline-flex; }
+    .view { display: none; }
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-listings]')!;
+  const form = root.querySelector<HTMLFormElement>('[data-filter-form]')!;
+  const grid = root.querySelector<HTMLElement>('[data-grid]')!;
+  const cards = [...grid.querySelectorAll<HTMLElement>('.pc')];
+  const empty = root.querySelector<HTMLElement>('[data-empty]')!;
+  const sortSel = root.querySelector<HTMLSelectElement>('[data-sort]')!;
+  const flt = root.querySelector<HTMLElement>('[data-filters]')!;
+  const fixedCat = root.dataset.fixedCategory;
+  const num = (v: string | undefined) => (v === undefined || v === '' ? null : Number(v));
+
+  // Prefill from URL (homepage search, shared links)
+  const params = new URLSearchParams(location.search);
+  params.forEach((v, k) => {
+    if (k === 'sort') { sortSel.value = v; return; }
+    const els = form.querySelectorAll<HTMLInputElement>(`[name="${k}"]`);
+    els.forEach((el) => { if (el.type === 'radio') el.checked = el.value === v; else el.value = v; });
+  });
+
+  function apply(push = true) {
+    const f = Object.fromEntries(new FormData(form)) as Record<string, string>;
+    const min = num(f.min), max = num(f.max), cmin = num(f.cmin), cmax = num(f.cmax), beds = num(f.beds), sq = num(f.sqft);
+    const budgetOn = min !== null || max !== null;
+    let shown = 0;
+    cards.forEach((c) => {
+      const d = c.dataset;
+      const price = num(d.price), cents = num(d.cents), b = num(d.beds), s = num(d.sqft);
+      let ok = true;
+      if (!fixedCat && f.category && d.category !== f.category) ok = false;
+      if (f.location && d.location !== f.location) ok = false;
+      if (f.availability && d.availability !== f.availability) ok = false;
+      if (budgetOn && price === null) ok = false; // exclude unconfirmed prices (spec §9)
+      if (min !== null && price !== null && price < min) ok = false;
+      if (max !== null && price !== null && price > max) ok = false;
+      if (cmin !== null && (cents === null || cents < cmin)) ok = false;
+      if (cmax !== null && (cents === null || cents > cmax)) ok = false;
+      if (beds !== null && (b === null || b < beds)) ok = false;
+      if (sq !== null && (s === null || s < sq)) ok = false;
+      c.hidden = !ok;
+      if (ok) shown++;
+    });
+    // sort
+    const key = sortSel.value;
+    const sorted = [...cards].sort((a, b) => {
+      if (key === 'latest') return (b.dataset.date || '').localeCompare(a.dataset.date || '');
+      const pa = num(a.dataset.price) ?? (key === 'price-asc' ? Infinity : -Infinity);
+      const pb = num(b.dataset.price) ?? (key === 'price-asc' ? Infinity : -Infinity);
+      return key === 'price-asc' ? pa - pb : pb - pa;
+    });
+    sorted.forEach((c) => grid.appendChild(c));
+    root.querySelector('[data-count]')!.textContent = String(shown);
+    root.querySelector('[data-count-label]')!.textContent = shown === 1 ? 'property' : 'properties';
+    empty.hidden = shown > 0;
+    grid.hidden = shown === 0;
+
+    if (push) {
+      const q = new URLSearchParams();
+      Object.entries(f).forEach(([k, v]) => { if (v && !(k === 'availability' && v === 'available')) q.set(k, v); });
+      if (key !== 'latest') q.set('sort', key);
+      history.replaceState(null, '', q.toString() ? `?${q}` : location.pathname);
+    }
+  }
+
+  let t: number | undefined;
+  form.addEventListener('input', () => { apply(); clearTimeout(t); t = window.setTimeout(() => (window as any).vhTrack?.('search_properties', Object.fromEntries(new FormData(form))), 900); });
+  sortSel.addEventListener('change', () => apply());
+  root.querySelectorAll('[data-reset]').forEach((b) => b.addEventListener('click', () => {
+    form.reset(); sortSel.value = 'latest'; apply();
+  }));
+  root.querySelectorAll<HTMLButtonElement>('[data-view]').forEach((b) => b.addEventListener('click', () => {
+    root.querySelectorAll('[data-view]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    grid.classList.toggle('is-list', b.dataset.view === 'list');
+    try { localStorage.setItem('vh_view', b.dataset.view!); } catch {}
+  }));
+  try { if (localStorage.getItem('vh_view') === 'list') root.querySelector<HTMLButtonElement>('[data-view=list]')?.click(); } catch {}
+  root.querySelector('[data-open-filters]')?.addEventListener('click', () => flt.classList.add('is-open'));
+  root.querySelector('[data-close-filters]')?.addEventListener('click', () => flt.classList.remove('is-open'));
+  apply(false);
+</script>

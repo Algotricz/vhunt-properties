@@ -1,0 +1,449 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import PropertyCard from '../components/PropertyCard.astro';
+import PropertyMedia from '../components/PropertyMedia.astro';
+import LeadForm from '../components/LeadForm.astro';
+import Calculator from '../components/Calculator.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { PROPERTIES, sortLatest, byLocation } from '../data/properties';
+import { LOCATIONS } from '../data/locations';
+import { SITE, waLink } from '../data/site';
+import { inr, priceLabel } from '../lib/format';
+
+const featured = sortLatest(PROPERTIES.filter((p) => p.featured));
+const spotlight = PROPERTIES.find((p) => p.urgent) ?? featured[0];
+const posts = (await getCollection('blog', (p) => !p.data.draft)).sort((a, b) => +b.data.pubDate - +a.data.pubDate).slice(0, 3);
+const count = (c: string) => PROPERTIES.filter((p) => p.category === c).length;
+
+const faqs = [
+  { q: 'How many square feet are in one cent?', a: 'One cent is 435.6 sq. ft. For example, 8 cents is 3,484.8 sq. ft. Use our land price calculator to convert any size.' },
+  { q: 'Which areas do you cover?', a: 'Nagercoil, Palugal, Kiliyoor, Marthandam and surrounding parts of Kanyakumari district, including the Tamil Nadu–Kerala border region.' },
+  { q: 'Can I buy part of a larger plot?', a: 'For some properties, yes. Our 40-cent Palugal land, for example, is available as individual plots or as a whole, subject to approvals.' },
+  { q: 'How do I arrange a site visit?', a: 'Use the “Book a site visit” form, call us or message on WhatsApp with the property ID. We will confirm a convenient date and time with you.' },
+  { q: 'Do you help with checking property documents?', a: 'We share the documents available for each property so that you and your advocate can review them before you decide. We recommend independent legal verification for every purchase.' },
+];
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+const websiteSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: SITE.name,
+  url: Astro.site?.href,
+  potentialAction: { '@type': 'SearchAction', target: new URL('/properties?q={search_term_string}', Astro.site).href, 'query-input': 'required name=search_term_string' },
+};
+---
+<Base schema={[websiteSchema, faqSchema]}>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container hero__grid">
+      <div class="hero__copy">
+        <p class="eyebrow">Kanyakumari · Nagercoil · Kerala border</p>
+        <h1>Find the right property. <span>Build your future.</span></h1>
+        <p class="hero__lead">Verified land, residential plots and houses across Kanyakumari district — with clear pricing, honest information and personal help from first call to site visit.</p>
+
+        <form class="search" action="/properties" method="get" data-search>
+          <div class="search__f">
+            <label for="s-loc">Location</label>
+            <select id="s-loc" name="location">
+              <option value="">All locations</option>
+              {LOCATIONS.map((l) => <option value={l.slug}>{l.name}</option>)}
+            </select>
+          </div>
+          <div class="search__f">
+            <label for="s-type">Property type</label>
+            <select id="s-type" name="category">
+              <option value="">Land &amp; houses</option>
+              <option value="land">Land / Plots</option>
+              <option value="house">Houses</option>
+            </select>
+          </div>
+          <div class="search__f">
+            <label for="s-budget">Budget</label>
+            <select id="s-budget" name="max">
+              <option value="">Any budget</option>
+              <option value="2500000">Up to ₹25 lakh</option>
+              <option value="5000000">Up to ₹50 lakh</option>
+              <option value="10000000">Up to ₹1 crore</option>
+              <option value="20000000">Up to ₹2 crore</option>
+            </select>
+          </div>
+          <button class="btn btn--gold" type="submit"><Icon name="search" />Search</button>
+        </form>
+
+        <ul class="hero__trust">
+          <li><Icon name="shield" size={18} />Confirmed details only</li>
+          <li><Icon name="calendar" size={18} />Guided site visits</li>
+          <li><Icon name="chat" size={18} />Tamil · English · Malayalam</li>
+        </ul>
+      </div>
+
+      <a class="spot" href={`/properties/${spotlight.slug}`} aria-label={`Featured: ${spotlight.title}`}>
+        <div class="spot__media"><PropertyMedia property={spotlight} eager /></div>
+        <div class="spot__body">
+          <div class="spot__tags"><span class="badge badge--gold">Priority sale</span><span class="badge">{spotlight.id}</span></div>
+          <h2>{spotlight.title}</h2>
+          <p><Icon name="pin" size={15} />{spotlight.locality}</p>
+          <div class="spot__row">
+            <div><small>Full asking price</small><strong>{priceLabel(spotlight)}</strong></div>
+            {spotlight.pricePerCent && <div><small>Per cent</small><strong>{inr(spotlight.pricePerCent)}</strong></div>}
+            <div><small>Size</small><strong>{spotlight.sizeCents} cents</strong></div>
+          </div>
+          <span class="spot__go">View property <Icon name="arrow" size={16} /></span>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <!-- FEATURED -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head section-head--row">
+        <div>
+          <p class="eyebrow">Featured properties</p>
+          <h2>Handpicked land &amp; homes</h2>
+          <p>Every listing shows only information we have confirmed with the owner. Ask us for anything you don't see.</p>
+        </div>
+        <a class="btn btn--ghost" href="/properties">View all properties<Icon name="arrow" size={16} /></a>
+      </div>
+      <div class="grid grid--3 featured">
+        {featured.map((p, i) => <PropertyCard property={p} reveal={i} />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- CATEGORIES -->
+  <section class="section section--white">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Browse by category</p>
+        <h2>What are you looking for?</h2>
+      </div>
+      <div class="cats">
+        <a class="cat" href="/properties/land" data-reveal="0">
+          <Icon name="land" size={30} />
+          <h3>Land &amp; plots</h3>
+          <p>Residential land for your own home or a long-term investment.</p>
+          <span>{count('land')} listings <Icon name="arrow" size={16} /></span>
+        </a>
+        <a class="cat" href="/properties/houses" data-reveal="1">
+          <Icon name="home" size={30} />
+          <h3>Independent houses</h3>
+          <p>Ready homes with land, close to schools, offices and transport.</p>
+          <span>{count('house')} listing{count('house') === 1 ? '' : 's'} <Icon name="arrow" size={16} /></span>
+        </a>
+        <a class="cat cat--soon" href="/contact" data-reveal="2">
+          <Icon name="building" size={30} />
+          <h3>Commercial</h3>
+          <p>Shops, offices and commercial land. Tell us what you need.</p>
+          <span>Coming soon · Register interest <Icon name="arrow" size={16} /></span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- LOCATIONS -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head section-head--row">
+        <div>
+          <p class="eyebrow">Explore by location</p>
+          <h2>Local knowledge, street by street</h2>
+        </div>
+        <a class="btn btn--ghost" href="/locations">All locations<Icon name="arrow" size={16} /></a>
+      </div>
+      <div class="locs">
+        {LOCATIONS.map((l, i) => {
+          const n = byLocation(l.slug).length;
+          return (
+            <a class="loc" href={`/locations/${l.slug}`} data-reveal={i}>
+              <span class="loc__n">0{i + 1}</span>
+              <h3>{l.name}</h3>
+              <p>{n ? `${n} propert${n === 1 ? 'y' : 'ies'} available` : 'New listings soon'}</p>
+              <Icon name="arrow" size={20} />
+            </a>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <!-- WHY US -->
+  <section class="section section--navy why">
+    <div class="container why__grid">
+      <div class="section-head">
+        <p class="eyebrow">Why V Hunt Properties</p>
+        <h2>Property buying, made clear and simple</h2>
+        <p>We combine local market knowledge with transparent communication and personal assistance — so you can decide with confidence.</p>
+        <a class="btn btn--gold" href="/about">About us<Icon name="arrow" size={16} /></a>
+      </div>
+      <div class="why__list">
+        {[
+          { i: 'shield', t: 'Clear, confirmed information', d: 'We publish only details confirmed with the owner — price, size, landmarks and availability.' },
+          { i: 'pin', t: 'Local market knowledge', d: 'Focused on Kanyakumari district and the Tamil Nadu–Kerala border, where we know the localities.' },
+          { i: 'handshake', t: 'Personal assistance', d: 'One point of contact who understands your budget, location and timeline.' },
+          { i: 'eye', t: 'Responsible marketing', d: 'No inflated claims. If something needs to be verified, we say so upfront.' },
+        ].map((w, idx) => (
+          <div class="why__item" data-reveal={idx}>
+            <div class="why__ic"><Icon name={w.i as any} size={22} /></div>
+            <div><h3>{w.t}</h3><p>{w.d}</p></div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- PROCESS -->
+  <section class="section section--white">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">How it works</p>
+        <h2>From discovery to keys in four steps</h2>
+      </div>
+      <ol class="steps">
+        {[
+          { i: 'search', t: 'Discover', d: 'Browse listings or share your requirement — location, size and budget.' },
+          { i: 'chat', t: 'Enquire', d: 'Call or WhatsApp us. We share details, documents available and answer questions.' },
+          { i: 'calendar', t: 'Visit', d: 'We arrange a site visit at a time that suits you and walk the property with you.' },
+          { i: 'key', t: 'Purchase', d: 'We facilitate discussions with the owner as you complete verification and purchase.' },
+        ].map((s, idx) => (
+          <li class="step" data-reveal={idx}>
+            <span class="step__num">{idx + 1}</span>
+            <Icon name={s.i as any} size={24} />
+            <h3>{s.t}</h3>
+            <p>{s.d}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- CALCULATOR -->
+  <section class="section">
+    <div class="container calc-sec">
+      <div class="section-head">
+        <p class="eyebrow">Land price calculator</p>
+        <h2>Know the numbers before you visit</h2>
+        <p>Enter the price per cent and the land you need. We'll show the estimated asking price and the area in square feet.</p>
+        <a href="/land-price-calculator" class="btn btn--ghost">Open full calculator<Icon name="arrow" size={16} /></a>
+      </div>
+      <Calculator compact />
+    </div>
+  </section>
+
+  <!-- SELLER -->
+  <section class="section section--white">
+    <div class="container">
+      <div class="seller" data-reveal>
+        <div>
+          <p class="eyebrow">For property owners</p>
+          <h2>Selling land or a house in Kanyakumari?</h2>
+          <p>List with V Hunt Properties and reach genuine buyers through our website, social media and targeted ads. We review every property before it goes live.</p>
+          <ul>
+            <li><Icon name="check" size={18} />Professional listing with clear details</li>
+            <li><Icon name="check" size={18} />Promotion on Instagram, Facebook &amp; Google</li>
+            <li><Icon name="check" size={18} />We handle enquiries and site visits</li>
+          </ul>
+        </div>
+        <div class="seller__cta">
+          <a class="btn btn--gold" href="/sell-property" data-track="cta_sell">List your property<Icon name="arrow" size={16} /></a>
+          <a class="btn btn--ghost" href={waLink('Hi V Hunt Properties, I want to sell my property. Details: ')} target="_blank" rel="noopener" data-track="whatsapp_click"><Icon name="chat" />Talk on WhatsApp</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ARTICLES -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head section-head--row">
+        <div>
+          <p class="eyebrow">Buyer guide</p>
+          <h2>Buy land with confidence</h2>
+        </div>
+        <a class="btn btn--ghost" href="/blog">All articles<Icon name="arrow" size={16} /></a>
+      </div>
+      <div class="grid grid--3">
+        {posts.map((post, i) => (
+          <a class="post" href={`/blog/${post.id}`} data-reveal={i}>
+            <span class="badge">{post.data.category}</span>
+            <h3>{post.data.title}</h3>
+            <p>{post.data.description}</p>
+            <span class="post__more">{post.data.readMinutes} min read <Icon name="arrow" size={16} /></span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ + CONTACT -->
+  <section class="section section--white" id="contact">
+    <div class="container contact-grid">
+      <div>
+        <p class="eyebrow">Questions buyers ask</p>
+        <h2>Frequently asked</h2>
+        <div class="faq">
+          {faqs.map((f, i) => (
+            <details open={i === 0}>
+              <summary>{f.q}<Icon name="arrow" size={18} /></summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+        <div class="social">
+          <p class="eyebrow">Follow new listings</p>
+          <div>
+            <a href={SITE.social.instagram} target="_blank" rel="noopener"><Icon name="instagram" />@vhuntproperties</a>
+            <a href={SITE.social.facebook} target="_blank" rel="noopener"><Icon name="facebook" />Facebook</a>
+            <a href={SITE.social.threads} target="_blank" rel="noopener"><Icon name="threads" />Threads</a>
+          </div>
+        </div>
+      </div>
+      <div class="card form-card">
+        <h2>Get a call back</h2>
+        <p class="muted">Tell us what you need. Our team will call you back during business hours.</p>
+        <LeadForm id="home-form" />
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>
+
+<style>
+  /* HERO */
+  .hero { position: relative; background: var(--navy); color: #c7d3e1; padding: clamp(3rem, 7vw, 5.5rem) 0 clamp(3.5rem, 8vw, 6rem); overflow: hidden; isolation: isolate; }
+  .hero::before { content: ''; position: absolute; inset: 0; z-index: -1; background: url('/pattern.svg') left -260px top -200px / 900px no-repeat, radial-gradient(60% 70% at 85% 30%, rgba(212, 175, 55, 0.14), transparent 70%); }
+  .hero__grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: clamp(2rem, 5vw, 4.5rem); align-items: center; }
+  .hero h1 { color: #fff; font-size: clamp(2.3rem, 5.4vw, 4rem); font-weight: 800; letter-spacing: -0.035em; }
+  .hero h1 span { color: var(--gold); display: block; }
+  .hero__lead { font-size: clamp(1.02rem, 1.6vw, 1.15rem); max-width: 560px; margin-bottom: 2rem; }
+
+  .search { display: grid; grid-template-columns: repeat(3, 1fr) auto; background: #fff; border-radius: 18px; padding: 0.5rem; box-shadow: var(--shadow-lg); align-items: stretch; }
+  .search__f { display: grid; padding: 0.55rem 1rem; border-right: 1px solid var(--border); }
+  .search__f:nth-child(3) { border-right: 0; }
+  .search label { font: 700 0.7rem/1 var(--font-head); text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 0.35rem; }
+  .search select { border: 0; background: transparent; font: 600 0.98rem/1.3 var(--font-head); color: var(--navy); padding: 0; appearance: none; cursor: pointer; min-height: 26px; }
+  .search select:focus { outline: none; }
+  .search .btn { border-radius: 12px; min-height: 56px; }
+  .hero__trust { list-style: none; padding: 0; margin: 1.5rem 0 0; display: flex; flex-wrap: wrap; gap: 0.6rem 1.5rem; font-size: 0.9rem; }
+  .hero__trust li { display: inline-flex; align-items: center; gap: 0.45rem; }
+  .hero__trust :global(svg) { color: var(--gold); }
+
+  .spot { display: block; background: #fff; border-radius: 22px; overflow: hidden; text-decoration: none; color: var(--ink); box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.55); transform: rotate(1.2deg); transition: transform 0.5s var(--ease); }
+  .spot:hover { transform: rotate(0) translateY(-4px); }
+  .spot__media { aspect-ratio: 16 / 10; }
+  .spot__body { padding: 1.3rem 1.4rem 1.4rem; }
+  .spot__tags { display: flex; gap: 0.4rem; margin-bottom: 0.8rem; }
+  .spot h2 { font-size: 1.3rem; margin-bottom: 0.35rem; }
+  .spot p { display: flex; align-items: center; gap: 0.3rem; font-size: 0.88rem; color: var(--muted); margin-bottom: 1rem; }
+  .spot__row { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 1rem; padding: 0.9rem 0; border-block: 1px solid var(--border); }
+  .spot__row small { display: block; font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; }
+  .spot__row strong { font: 800 1.08rem/1.2 var(--font-head); color: var(--navy); }
+  .spot__go { display: inline-flex; align-items: center; gap: 0.4rem; margin-top: 1rem; font: 700 0.92rem/1 var(--font-head); color: var(--navy); }
+
+  @media (max-width: 980px) {
+    .hero__grid { grid-template-columns: 1fr; }
+    .spot { transform: none; max-width: 560px; }
+    .search { grid-template-columns: 1fr 1fr; }
+    .search__f:nth-child(2) { border-right: 0; }
+    .search__f:nth-child(3) { grid-column: 1 / -1; border-top: 1px solid var(--border); }
+    .search .btn { grid-column: 1 / -1; }
+  }
+
+  /* CATEGORIES */
+  .cats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
+  .cat { display: grid; gap: 0.4rem; padding: 1.75rem; border: 1px solid var(--border); border-radius: var(--radius); text-decoration: none; color: var(--ink); background: var(--ivory); transition: all 0.35s var(--ease); }
+  .cat > :global(svg) { color: var(--gold-600); margin-bottom: 0.6rem; }
+  .cat h3 { margin: 0; }
+  .cat p { color: var(--muted); margin: 0 0 0.6rem; }
+  .cat span { display: inline-flex; gap: 0.35rem; align-items: center; font: 700 0.88rem/1 var(--font-head); color: var(--navy); }
+  .cat:hover { background: var(--navy); border-color: var(--navy); transform: translateY(-3px); }
+  .cat:hover h3, .cat:hover span { color: #fff; }
+  .cat:hover p { color: #a9b8ca; }
+  .cat:hover > :global(svg) { color: var(--gold); }
+  .cat--soon span { color: var(--muted); }
+  @media (max-width: 860px) { .cats { grid-template-columns: 1fr; } }
+
+  /* LOCATIONS */
+  .locs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+  .loc { position: relative; display: grid; align-content: end; min-height: 200px; padding: 1.4rem; border-radius: var(--radius); text-decoration: none; overflow: hidden; color: #b9c6d6; background: linear-gradient(160deg, var(--navy-700), var(--navy-900)); isolation: isolate; transition: transform 0.4s var(--ease); }
+  .loc::before { content: ''; position: absolute; inset: -30%; z-index: -1; background: url('/pattern.svg') center / cover; opacity: 0.7; transition: transform 0.8s var(--ease); }
+  .loc:hover { transform: translateY(-4px); }
+  .loc:hover::before { transform: scale(1.1) rotate(4deg); }
+  .loc__n { position: absolute; top: 1.2rem; left: 1.4rem; font: 700 0.8rem/1 var(--font-head); color: var(--gold); letter-spacing: 0.1em; }
+  .loc h3 { color: #fff; font-size: 1.4rem; margin-bottom: 0.25rem; }
+  .loc p { margin: 0; font-size: 0.88rem; }
+  .loc > :global(svg) { position: absolute; top: 1.1rem; right: 1.2rem; color: var(--gold); transform: rotate(-45deg); }
+  @media (max-width: 900px) { .locs { grid-template-columns: 1fr 1fr; } .loc { min-height: 160px; } }
+
+  /* WHY */
+  .why__grid { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 3rem; align-items: start; }
+  .why__list { display: grid; gap: 1rem; }
+  .why__item { display: flex; gap: 1.1rem; padding: 1.3rem 1.4rem; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: var(--radius); background: rgba(255, 255, 255, 0.03); }
+  .why__item h3 { font-size: 1.05rem; margin-bottom: 0.3rem; }
+  .why__item p { margin: 0; color: #a9b8ca; font-size: 0.95rem; }
+  .why__ic { flex: none; width: 46px; height: 46px; display: grid; place-items: center; border-radius: 12px; background: rgba(212, 175, 55, 0.12); color: var(--gold); }
+  @media (max-width: 860px) { .why__grid { grid-template-columns: 1fr; gap: 1rem; } }
+
+  /* STEPS */
+  .steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; counter-reset: s; }
+  .step { position: relative; padding: 1.6rem 1.4rem; border-radius: var(--radius); background: var(--ivory); border: 1px solid var(--border); }
+  .step > :global(svg) { color: var(--gold-600); margin-bottom: 0.9rem; }
+  .step h3 { margin-bottom: 0.3rem; }
+  .step p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+  .step__num { position: absolute; top: 1.1rem; right: 1.2rem; font: 800 2.4rem/1 var(--font-head); color: rgba(8, 38, 69, 0.07); }
+  @media (max-width: 900px) { .steps { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 520px) { .steps { grid-template-columns: 1fr; } }
+
+  .featured { grid-template-columns: repeat(auto-fill, minmax(min(100%, 262px), 1fr)); }
+  .calc-sec { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 3rem; align-items: center; }
+  @media (max-width: 900px) { .calc-sec { grid-template-columns: 1fr; gap: 0; } }
+
+  /* SELLER */
+  .seller { display: grid; grid-template-columns: 1.4fr 1fr; gap: 2rem; align-items: center; padding: clamp(1.75rem, 4vw, 3rem); border-radius: 24px; background: var(--gold-50); border: 1px solid #efe2b5; }
+  .seller ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.5rem; }
+  .seller li { display: flex; gap: 0.5rem; align-items: center; font-weight: 500; }
+  .seller li :global(svg) { color: var(--success); }
+  .seller__cta { display: grid; gap: 0.75rem; }
+  @media (max-width: 860px) { .seller { grid-template-columns: 1fr; } }
+
+  /* POSTS */
+  .post { display: grid; align-content: start; gap: 0.6rem; padding: 1.6rem; background: #fff; border: 1px solid var(--border); border-radius: var(--radius); text-decoration: none; color: var(--ink); transition: all 0.35s var(--ease); }
+  .post .badge { justify-self: start; background: var(--gold-50); border-color: #efe2b5; }
+  .post h3 { margin: 0.3rem 0 0; font-size: 1.12rem; }
+  .post p { color: var(--muted); font-size: 0.93rem; margin: 0; }
+  .post__more { display: inline-flex; align-items: center; gap: 0.35rem; margin-top: 0.4rem; font: 700 0.85rem/1 var(--font-head); color: var(--navy); }
+  .post:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+
+  /* FAQ / CONTACT */
+  .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 5vw, 4rem); align-items: start; }
+  .faq { display: grid; gap: 0.6rem; margin-top: 1.5rem; }
+  .faq details { border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--ivory); }
+  .faq summary { display: flex; justify-content: space-between; gap: 1rem; align-items: center; padding: 1rem 1.15rem; cursor: pointer; font: 650 1rem/1.35 var(--font-head); color: var(--navy); list-style: none; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary :global(svg) { flex: none; transform: rotate(90deg); transition: transform 0.3s var(--ease); color: var(--gold-600); }
+  .faq details[open] summary :global(svg) { transform: rotate(-90deg); }
+  .faq details p { padding: 0 1.15rem 1rem; margin: 0; color: var(--muted); }
+  .social { margin-top: 2.25rem; }
+  .social div { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .social a { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.6rem 0.95rem; border-radius: 999px; border: 1px solid var(--border); text-decoration: none; font: 600 0.9rem/1 var(--font-head); color: var(--navy); }
+  .social a:hover { border-color: var(--navy); }
+  .form-card { padding: clamp(1.4rem, 3vw, 2.2rem); box-shadow: var(--shadow); }
+  .form-card h2 { font-size: 1.6rem; margin-bottom: 0.3rem; }
+  @media (max-width: 900px) { .contact-grid { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+  document.querySelector('[data-search]')?.addEventListener('submit', (e) => {
+    const f = e.currentTarget as HTMLFormElement;
+    // drop empty params for clean, shareable URLs
+    [...f.elements].forEach((el) => { const s = el as HTMLSelectElement; if (s.name && !s.value) s.disabled = true; });
+    (window as any).vhTrack?.('search_properties', Object.fromEntries(new FormData(f)));
+  });
+  addEventListener('pageshow', () => document.querySelectorAll<HTMLSelectElement>('[data-search] select').forEach((s) => (s.disabled = false)));
+</script>

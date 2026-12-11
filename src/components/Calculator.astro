@@ -1,0 +1,86 @@
+---
+import Icon from './Icon.astro';
+interface Props { compact?: boolean }
+const { compact = false } = Astro.props;
+---
+<div class:list={['calc card', { 'calc--compact': compact }]} data-calc>
+  <div class="calc__inputs">
+    <div class="field">
+      <label for="calc-rate">Price per cent</label>
+      <div class="calc__unit">
+        <span>₹</span>
+        <input class="input" id="calc-rate" type="number" inputmode="decimal" min="0" step="0.05" value="3.75" data-rate />
+        <select class="input" data-rate-unit aria-label="Price unit">
+          <option value="100000" selected>lakh</option>
+          <option value="1">rupees</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label for="calc-cents">Land required (cents)</label>
+      <input class="input" id="calc-cents" type="number" inputmode="decimal" min="0" step="0.5" value="8" data-cents />
+      <input type="range" min="1" max="100" step="0.5" value="8" data-cents-range aria-label="Cents slider" />
+    </div>
+  </div>
+  <div class="calc__out" aria-live="polite">
+    <div><span>Estimated asking price</span><strong data-total>₹30 lakh</strong><small data-total-full>₹30,00,000</small></div>
+    <div><span>Area</span><strong data-sqft>3,484.8 sq. ft.</strong><small data-sqm>≈ 323.7 sq. m</small></div>
+    <div><span>Price per sq. ft.</span><strong data-psf>₹861</strong><small>at the rate above</small></div>
+  </div>
+  <p class="calc__note"><Icon name="file" size={16} />Excludes registration, stamp duty and other charges. Plot sizes are subject to availability and approvals. 1 cent = 435.6 sq. ft.</p>
+</div>
+<style>
+  .calc { padding: clamp(1.25rem, 3vw, 2rem); display: grid; gap: 1.5rem; }
+  .calc__inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .calc__unit { display: grid; grid-template-columns: auto 1fr 110px; align-items: center; gap: 0.5rem; }
+  .calc__unit > span { font: 700 1.1rem/1 var(--font-head); color: var(--navy); }
+  input[type='range'] { width: 100%; accent-color: var(--gold); margin-top: 0.4rem; }
+  .calc__out { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; }
+  .calc__out > div { background: var(--ivory); padding: 1rem 1.1rem; display: grid; gap: 0.2rem; }
+  .calc__out > div:first-child { background: var(--navy); }
+  .calc__out > div:first-child span, .calc__out > div:first-child small { color: #a9b8ca; }
+  .calc__out > div:first-child strong { color: var(--gold); }
+  .calc__out span { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+  .calc__out strong { font: 800 clamp(1.2rem, 2.4vw, 1.6rem)/1.1 var(--font-head); color: var(--navy); letter-spacing: -0.02em; }
+  .calc__out small { font-size: 0.78rem; color: var(--muted); }
+  .calc__note { display: flex; gap: 0.5rem; align-items: flex-start; margin: 0; font-size: 0.82rem; color: var(--muted); }
+  .calc__note :global(svg) { flex: none; margin-top: 3px; color: var(--gold-600); }
+  @media (max-width: 640px) { .calc__inputs, .calc__out { grid-template-columns: 1fr; } }
+</style>
+<script>
+  import { inr, inrFull, SQFT_PER_CENT } from '../lib/format';
+  document.querySelectorAll<HTMLElement>('[data-calc]').forEach((root) => {
+    const $ = <T extends Element>(s: string) => root.querySelector<T>(s)!;
+    const rate = $<HTMLInputElement>('[data-rate]');
+    const unit = $<HTMLSelectElement>('[data-rate-unit]');
+    const cents = $<HTMLInputElement>('[data-cents]');
+    const range = $<HTMLInputElement>('[data-cents-range]');
+    let tracked = false;
+    const update = () => {
+      const r = (parseFloat(rate.value) || 0) * Number(unit.value);
+      const c = parseFloat(cents.value) || 0;
+      const total = r * c;
+      const area = c * SQFT_PER_CENT;
+      $('[data-total]').textContent = total ? inr(total) : '—';
+      $('[data-total-full]').textContent = total ? inrFull(total) : 'Enter values';
+      $('[data-sqft]').textContent = `${(Math.round(area * 10) / 10).toLocaleString('en-IN')} sq. ft.`;
+      $('[data-sqm]').textContent = `≈ ${(c * 40.4686).toFixed(1)} sq. m`;
+      $('[data-psf]').textContent = r ? `₹${Math.round(r / SQFT_PER_CENT).toLocaleString('en-IN')}` : '—';
+    };
+    const onInput = () => {
+      update();
+      if (!tracked) { tracked = true; (window as any).vhTrack?.('use_calculator', { page: location.pathname }); }
+    };
+    rate.addEventListener('input', onInput);
+    unit.addEventListener('change', () => {
+      // convert the visible value so the price stays the same
+      const v = parseFloat(rate.value) || 0;
+      rate.value = unit.value === '1' ? String(Math.round(v * 1e5)) : String(+(v / 1e5).toFixed(2));
+      rate.step = unit.value === '1' ? '1000' : '0.05';
+      update();
+    });
+    cents.addEventListener('input', () => { range.value = cents.value; onInput(); });
+    range.addEventListener('input', () => { cents.value = range.value; onInput(); });
+    update();
+  });
+</script>

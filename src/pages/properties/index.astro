@@ -1,0 +1,20 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import Listings from '../../components/Listings.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { breadcrumbs } from '../../lib/schema';
+import { PROPERTIES } from '../../data/properties';
+const category = undefined;
+const items = category ? PROPERTIES.filter((p) => p.category === category) : PROPERTIES;
+const itemList = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  itemListElement: items.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: new URL('/properties/' + p.slug, Astro.site).href, name: p.title })),
+};
+---
+<Base title="Properties for Sale in Kanyakumari & Nagercoil | V Hunt Properties" description="Browse land, residential plots and independent houses for sale in Nagercoil, Palugal, Kiliyoor and across Kanyakumari district. Filter by location, budget and size." schema={[breadcrumbs(Astro.site, [{ label: 'Properties', href: '/properties' }]), itemList]}>
+  <PageHero title="Properties for sale in Kanyakumari" lead="Land, plots and houses with confirmed details. No registration needed — filter, compare and book a site visit." crumbs={[{ label: 'Properties' }]} />
+  <Listings category={category} />
+  <CtaBand title="Can't find the right property?" />
+</Base>

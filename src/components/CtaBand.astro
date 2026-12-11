@@ -1,0 +1,32 @@
+---
+import Icon from './Icon.astro';
+import { SITE, waLink } from '../data/site';
+interface Props { title?: string; text?: string }
+const {
+  title = 'Tell us what you are looking for. We will shortlist it for you.',
+  text = 'Share your location, budget and plot size — we will call you with matching properties and arrange site visits at your convenience.',
+} = Astro.props;
+---
+<section class="cta">
+  <div class="container cta__in" data-reveal>
+    <div>
+      <p class="eyebrow">Personal assistance</p>
+      <h2>{title}</h2>
+      <p>{text}</p>
+    </div>
+    <div class="cta__btns">
+      <a class="btn btn--gold" href="/contact#visit" data-track="cta_book_visit"><Icon name="calendar" />Book a site visit</a>
+      <a class="btn btn--light" href={waLink('Hi V Hunt Properties, I am looking for a property. My requirement: ')} target="_blank" rel="noopener" data-track="whatsapp_click"><Icon name="chat" />WhatsApp requirement</a>
+      <a class="btn btn--light" href={`tel:${SITE.phone}`} data-track="phone_click"><Icon name="phone" />{SITE.phoneDisplay}</a>
+    </div>
+  </div>
+</section>
+<style>
+  .cta { padding-block: clamp(2rem, 5vw, 4rem); }
+  .cta__in { position: relative; overflow: hidden; display: grid; grid-template-columns: 1.3fr 1fr; gap: 2rem; align-items: center; padding: clamp(2rem, 5vw, 3.5rem); border-radius: 24px; background: linear-gradient(135deg, var(--navy) 0%, var(--navy-700) 100%); color: #b9c6d6; }
+  .cta__in::after { content: ''; position: absolute; width: 520px; height: 520px; right: -160px; top: -160px; background: url('/pattern.svg') center / contain no-repeat; pointer-events: none; }
+  .cta h2 { color: #fff; font-size: clamp(1.5rem, 3vw, 2.1rem); }
+  .cta p { margin: 0; }
+  .cta__btns { position: relative; z-index: 1; display: grid; gap: 0.7rem; }
+  @media (max-width: 860px) { .cta__in { grid-template-columns: 1fr; } }
+</style>

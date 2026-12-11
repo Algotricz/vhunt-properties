@@ -1,0 +1,28 @@
+---
+import Icon from './Icon.astro';
+import { SITE, waLink } from '../data/site';
+interface Props { text?: string }
+const { text = 'Hi V Hunt Properties, I am looking for a property. Please share details.' } = Astro.props;
+---
+<!-- Always-visible conversion bar on phones; floating WhatsApp on desktop -->
+<div class="mbar" role="navigation" aria-label="Quick contact">
+  <a href={`tel:${SITE.phone}`} data-track="phone_click"><Icon name="phone" /><span>Call</span></a>
+  <a href={waLink(text)} target="_blank" rel="noopener" data-track="whatsapp_click" class="mbar__wa"><Icon name="chat" /><span>WhatsApp</span></a>
+  <a href="/contact#visit" data-track="cta_book_visit" class="mbar__visit"><Icon name="calendar" /><span>Site visit</span></a>
+</div>
+<a class="fwa" href={waLink(text)} target="_blank" rel="noopener" data-track="whatsapp_click" aria-label="Chat on WhatsApp">
+  <Icon name="chat" size={26} />
+  <span>Chat on WhatsApp</span>
+</a>
+<style>
+  .mbar { display: none; }
+  @media (max-width: 860px) {
+    .mbar { display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: 0.5rem; position: fixed; inset: auto 0 0 0; z-index: 60; padding: 0.6rem 0.75rem calc(0.6rem + env(safe-area-inset-bottom)); background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(10px); border-top: 1px solid var(--border); box-shadow: 0 -8px 24px -16px rgba(8, 38, 69, 0.35); }
+    .mbar a { display: flex; align-items: center; justify-content: center; gap: 0.4rem; min-height: 48px; border-radius: 12px; font: 700 0.9rem/1 var(--font-head); text-decoration: none; color: var(--navy); border: 1.5px solid var(--border); }
+    .mbar__wa { background: #128c4a; color: #fff !important; border-color: #128c4a !important; }
+    .mbar__visit { background: var(--navy); color: #fff !important; border-color: var(--navy) !important; }
+    .fwa { display: none !important; }
+  }
+  .fwa { position: fixed; right: 1.5rem; bottom: 1.5rem; z-index: 55; display: flex; align-items: center; gap: 0.6rem; padding: 0.85rem 1.15rem 0.85rem 0.95rem; background: #128c4a; color: #fff; border-radius: 999px; text-decoration: none; font: 700 0.92rem/1 var(--font-head); box-shadow: 0 14px 32px -12px rgba(18, 140, 74, 0.65); transition: transform 0.25s var(--ease); }
+  .fwa:hover { transform: translateY(-2px); }
+</style>

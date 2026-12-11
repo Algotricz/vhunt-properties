@@ -1,0 +1,91 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import { LOCATIONS } from '../data/locations';
+import { waLink } from '../data/site';
+import { breadcrumbs } from '../lib/schema';
+const turnstile = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
+---
+<Base
+  title="Sell Your Land or House in Kanyakumari | V Hunt Properties"
+  description="List your land, plot or house in Nagercoil, Marthandam or anywhere in Kanyakumari district. We market it to genuine buyers and manage enquiries and site visits."
+  schema={breadcrumbs(Astro.site, [{ label: 'Sell property', href: '/sell-property' }])}
+  waText="Hi V Hunt Properties, I want to sell my property. Details: "
+>
+  <PageHero eyebrow="For property owners" title="Sell your property with V Hunt" lead="Reach serious buyers across Kanyakumari and Kerala through our website, social media and targeted advertising." crumbs={[{ label: 'Sell property' }]} />
+
+  <section class="section">
+    <div class="container sell">
+      <div>
+        <h2>How listing works</h2>
+        <ol class="flow">
+          <li><span>1</span><div><h3>Share your property</h3><p>Fill in the form with the basics. It takes about two minutes.</p></div></li>
+          <li><span>2</span><div><h3>We review &amp; verify</h3><p>Our team calls you, checks the details and arranges a site check. Every listing is reviewed before it is published.</p></div></li>
+          <li><span>3</span><div><h3>Professional listing</h3><p>Clear photos, accurate details and a dedicated property page that is easy to share.</p></div></li>
+          <li><span>4</span><div><h3>Genuine enquiries</h3><p>We promote on Instagram, Facebook and Google, screen enquiries and arrange site visits.</p></div></li>
+        </ol>
+        <div class="tip"><Icon name="file" size={20} /><p>Keep your sale deed, patta and EC handy — buyers ask for them early, and it speeds up the sale.</p></div>
+      </div>
+
+      <div class="card sellform">
+        <h2>List your property</h2>
+        <p class="muted">Our team will call you to review the details.</p>
+        <form data-lead-form data-kind="seller" id="seller-form">
+          <div class="form-grid">
+            <div class="field"><label for="s-name">Owner name *</label><input class="input" id="s-name" name="name" required autocomplete="name" maxlength="80" /></div>
+            <div class="field"><label for="s-mobile">Phone / WhatsApp *</label><input class="input" id="s-mobile" name="mobile" type="tel" inputmode="tel" required autocomplete="tel" maxlength="16" /></div>
+            <div class="field">
+              <label for="s-type">Property type *</label>
+              <select class="input" id="s-type" name="property_type" required>
+                <option value="">Select</option><option>Land / Plot</option><option>Independent House</option><option>Commercial</option><option>Agricultural land</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="s-loc">Location *</label>
+              <input class="input" id="s-loc" name="location" required list="s-loc-list" placeholder="Town / locality" maxlength="100" />
+              <datalist id="s-loc-list">{LOCATIONS.map((l) => <option value={l.name} />)}</datalist>
+            </div>
+            <div class="field"><label for="s-size">Land size (cents)</label><input class="input" id="s-size" name="land_size_cents" type="number" min="0" step="0.5" inputmode="decimal" /></div>
+            <div class="field"><label for="s-price">Expected price</label><input class="input" id="s-price" name="expected_price" placeholder="e.g. ₹4 lakh per cent" maxlength="60" /></div>
+            <div class="field full"><label for="s-notes">Notes</label><textarea class="input" id="s-notes" name="message" maxlength="1500" placeholder="Road access, nearby landmarks, documents available, built-up area…"></textarea></div>
+            <div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off" /></label></div>
+            {turnstile && <div class="full cf-turnstile" data-sitekey={turnstile}></div>}
+            <p class="full photos"><Icon name="spark" size={18} />After you submit, you can send photos and documents directly on WhatsApp — it's faster than uploading here.</p>
+            <label class="check full"><input type="checkbox" name="consent" value="yes" required /><span>I confirm I am the owner or authorised to sell, and agree to be contacted about this listing. See our <a href="/privacy-policy">privacy policy</a>.</span></label>
+            <div class="full">
+              <button class="btn btn--gold btn--block" type="submit"><Icon name="arrow" />Submit property</button>
+              <p class="form-status" data-status role="status" aria-live="polite"></p>
+            </div>
+          </div>
+        </form>
+        <div class="done" data-success hidden tabindex="-1">
+          <div class="tick"><Icon name="check" size={28} /></div>
+          <h3>Thanks — we've received your property</h3>
+          <p class="muted">Our team will call you to review the details. Send photos now on WhatsApp to speed things up.</p>
+          <a class="btn btn--wa" href={waLink('Hi, I just listed my property on your website. Sharing photos:')} data-wa-followup target="_blank" rel="noopener" data-track="whatsapp_click"><Icon name="chat" />Send photos on WhatsApp</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+{turnstile && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
+<script>import '../scripts/forms';</script>
+<style>
+  .sell { display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(2rem, 5vw, 4rem); align-items: start; }
+  .flow { list-style: none; padding: 0; margin: 1.5rem 0; display: grid; gap: 1.25rem; }
+  .flow li { display: flex; gap: 1rem; }
+  .flow li > span { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; background: var(--navy); color: var(--gold); font: 800 1rem/1 var(--font-head); }
+  .flow h3 { margin-bottom: 0.2rem; font-size: 1.05rem; }
+  .flow p { color: var(--muted); margin: 0; }
+  .tip { display: flex; gap: 0.75rem; padding: 1rem 1.1rem; background: var(--gold-50); border-radius: var(--radius-sm); }
+  .tip :global(svg) { color: var(--gold-600); flex: none; margin-top: 2px; }
+  .tip p { margin: 0; font-size: 0.93rem; }
+  .sellform { padding: clamp(1.4rem, 3vw, 2.2rem); box-shadow: var(--shadow); }
+  .photos { display: flex; gap: 0.5rem; align-items: flex-start; margin: 0; font-size: 0.86rem; color: var(--muted); }
+  .photos :global(svg) { color: var(--gold-600); flex: none; margin-top: 2px; }
+  .done { text-align: center; padding: 1.5rem 0.5rem; outline: none; }
+  .tick { width: 60px; height: 60px; margin: 0 auto 1rem; border-radius: 50%; display: grid; place-items: center; background: #e8f5ec; color: var(--success); }
+  .form-status { margin-top: 0.75rem; }
+  @media (max-width: 900px) { .sell { grid-template-columns: 1fr; } }
+</style>

@@ -1,0 +1,135 @@
+---
+import Icon from './Icon.astro';
+import { PROPERTIES } from '../data/properties';
+import { LOCATIONS } from '../data/locations';
+
+interface Props {
+  kind?: 'enquiry' | 'visit';
+  propertyId?: string;
+  compact?: boolean;
+  id?: string;
+  submitLabel?: string;
+}
+const { kind = 'enquiry', propertyId, compact = false, id = 'lead-form', submitLabel } = Astro.props;
+const turnstile = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
+const minDate = new Date(Date.now() + 864e5).toISOString().slice(0, 10);
+const label = submitLabel ?? (kind === 'visit' ? 'Book my site visit' : 'Get a call back');
+---
+<div class="lf">
+  <form data-lead-form data-kind={kind} id={id} novalidate={false}>
+    <div class="form-grid">
+      <div class="field">
+        <label for={`${id}-name`}>Your name *</label>
+        <input class="input" id={`${id}-name`} name="name" required autocomplete="name" maxlength="80" />
+      </div>
+      <div class="field">
+        <label for={`${id}-mobile`}>Mobile / WhatsApp *</label>
+        <input class="input" id={`${id}-mobile`} name="mobile" type="tel" inputmode="tel" required autocomplete="tel" placeholder="98765 43210" maxlength="16" />
+      </div>
+
+      {propertyId ? (
+        <input type="hidden" name="property" value={propertyId} />
+      ) : (
+        <div class="field full">
+          <label for={`${id}-property`}>Interested property</label>
+          <select class="input" id={`${id}-property`} name="property">
+            <option value="">Not sure yet — help me find one</option>
+            {PROPERTIES.map((p) => <option value={p.id}>{p.id} · {p.title}</option>)}
+          </select>
+        </div>
+      )}
+
+      {!compact && (
+        <>
+          <div class="field">
+            <label for={`${id}-email`}>Email <span class="muted">(optional)</span></label>
+            <input class="input" id={`${id}-email`} name="email" type="email" autocomplete="email" maxlength="120" />
+          </div>
+          <div class="field">
+            <label for={`${id}-type`}>Property type</label>
+            <select class="input" id={`${id}-type`} name="property_type">
+              <option value="">Any</option>
+              <option>Land / Plot</option>
+              <option>Independent House</option>
+              <option>Commercial</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for={`${id}-loc`}>Preferred location</label>
+            <select class="input" id={`${id}-loc`} name="location">
+              <option value="">Anywhere in Kanyakumari</option>
+              {LOCATIONS.map((l) => <option>{l.name}</option>)}
+              <option>Tamil Nadu–Kerala border</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for={`${id}-budget`}>Budget</label>
+            <select class="input" id={`${id}-budget`} name="budget">
+              <option value="">Select budget</option>
+              <option>Under ₹25 lakh</option>
+              <option>₹25 – 50 lakh</option>
+              <option>₹50 lakh – 1 crore</option>
+              <option>₹1 – 2 crore</option>
+              <option>Above ₹2 crore</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for={`${id}-timeline`}>When do you plan to buy?</label>
+            <select class="input" id={`${id}-timeline`} name="timeline">
+              <option value="">Select timeline</option>
+              <option>Immediately</option>
+              <option>Within 3 months</option>
+              <option>3 – 6 months</option>
+              <option>Just exploring</option>
+            </select>
+          </div>
+        </>
+      )}
+
+      <div class="field">
+        <label for={`${id}-date`}>Preferred visit date {kind !== 'visit' && <span class="muted">(optional)</span>}</label>
+        <input class="input" id={`${id}-date`} name="visit_date" type="date" min={minDate} required={kind === 'visit'} />
+      </div>
+      {kind === 'visit' && (
+        <div class="field">
+          <label for={`${id}-slot`}>Preferred time</label>
+          <select class="input" id={`${id}-slot`} name="visit_slot">
+            <option>Morning (9 – 12)</option>
+            <option>Afternoon (12 – 4)</option>
+            <option>Evening (4 – 7)</option>
+          </select>
+        </div>
+      )}
+      <div class="field full">
+        <label for={`${id}-msg`}>Requirements <span class="muted">(optional)</span></label>
+        <textarea class="input" id={`${id}-msg`} name="message" maxlength="1000" rows={compact ? 3 : 4} placeholder="e.g. 5–10 cents near a main road, for building a family home"></textarea>
+      </div>
+
+      <div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off" /></label></div>
+      {turnstile && <div class="full cf-turnstile" data-sitekey={turnstile} data-theme="light"></div>}
+
+      <label class="check full">
+        <input type="checkbox" name="consent" value="yes" required />
+        <span>I agree to be contacted by V Hunt Properties by phone, SMS or WhatsApp about my enquiry. See our <a href="/privacy-policy">privacy policy</a>.</span>
+      </label>
+      <div class="full">
+        <button class="btn btn--gold btn--block" type="submit"><Icon name={kind === 'visit' ? 'calendar' : 'phone'} />{label}</button>
+        <p class="form-status" data-status role="status" aria-live="polite"></p>
+      </div>
+    </div>
+  </form>
+  <div class="lf__done" data-success hidden tabindex="-1">
+    <div class="lf__tick"><Icon name="check" size={28} /></div>
+    <h3>{kind === 'visit' ? 'Visit request received' : 'Thank you — we have your details'}</h3>
+    <p>Our team will call you to confirm{kind === 'visit' ? ' your visit time' : ''}. Want a faster reply? Message us on WhatsApp.</p>
+    <a class="btn btn--wa" href="#" data-wa-followup target="_blank" rel="noopener" data-track="whatsapp_click"><Icon name="chat" />Continue on WhatsApp</a>
+  </div>
+</div>
+{turnstile && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
+<script>import '../scripts/forms';</script>
+<style>
+  .lf__done { text-align: center; padding: 1.5rem 0.5rem; outline: none; }
+  .lf__tick { width: 60px; height: 60px; margin: 0 auto 1rem; border-radius: 50%; display: grid; place-items: center; background: #e8f5ec; color: var(--success); }
+  .lf__done p { color: var(--muted); }
+  .form-status { margin-top: 0.75rem; }
+</style>

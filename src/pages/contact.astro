@@ -1,0 +1,68 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import LeadForm from '../components/LeadForm.astro';
+import { SITE, waLink } from '../data/site';
+import { breadcrumbs } from '../lib/schema';
+---
+<Base
+  title="Contact V Hunt Properties | Book a Site Visit in Kanyakumari"
+  description="Call, WhatsApp or send your requirement to V Hunt Properties. Book a site visit for land and houses in Nagercoil, Palugal, Kiliyoor and Marthandam."
+  schema={breadcrumbs(Astro.site, [{ label: 'Contact', href: '/contact' }])}
+>
+  <PageHero eyebrow="Contact" title="Talk to us or book a site visit" lead="Share your requirement and we'll shortlist matching properties, or pick a date to visit one you've seen." crumbs={[{ label: 'Contact' }]} />
+  <section class="section">
+    <div class="container ct">
+      <div class="ct__info">
+        <a class="ch" href={`tel:${SITE.phone}`} data-track="phone_click"><Icon name="phone" size={22} /><div><span>Call</span><strong>{SITE.phoneDisplay}</strong></div></a>
+        <a class="ch ch--wa" href={waLink('Hi V Hunt Properties, I would like to enquire about a property.')} target="_blank" rel="noopener" data-track="whatsapp_click"><Icon name="chat" size={22} /><div><span>WhatsApp</span><strong>Chat with us</strong></div></a>
+        <div class="ch"><Icon name="pin" size={22} /><div><span>Office</span><strong>{SITE.address}</strong></div></div>
+        <div class="ch"><Icon name="clock" size={22} /><div><span>Hours</span><strong>{SITE.hours}</strong></div></div>
+        <div class="ch"><Icon name="instagram" size={22} /><div><span>Social</span><strong><a href={SITE.social.instagram} target="_blank" rel="noopener">@vhuntproperties</a></strong></div></div>
+      </div>
+      <div class="ct__forms">
+        <div class="tabs" role="tablist">
+          <button role="tab" aria-selected="true" aria-controls="tab-visit" id="t-visit" data-tab="visit">Book a site visit</button>
+          <button role="tab" aria-selected="false" aria-controls="tab-enq" id="t-enq" data-tab="enq">Send a requirement</button>
+        </div>
+        <div class="card panel" id="tab-visit" role="tabpanel" aria-labelledby="t-visit">
+          <span id="visit" class="anchor"></span>
+          <LeadForm kind="visit" id="visit-form" />
+        </div>
+        <div class="card panel" id="tab-enq" role="tabpanel" aria-labelledby="t-enq" hidden>
+          <LeadForm id="enq-form" />
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+<script>
+  const tabs = document.querySelectorAll<HTMLButtonElement>('[data-tab]');
+  tabs.forEach((t) => t.addEventListener('click', () => {
+    tabs.forEach((x) => {
+      const on = x === t;
+      x.setAttribute('aria-selected', String(on));
+      document.getElementById(x.getAttribute('aria-controls')!)!.hidden = !on;
+    });
+  }));
+  if (location.hash === '#enquiry') document.querySelector<HTMLButtonElement>('[data-tab=enq]')?.click();
+</script>
+<style>
+  .ct { display: grid; grid-template-columns: 0.75fr 1.25fr; gap: clamp(2rem, 4vw, 3.5rem); align-items: start; }
+  .ct__info { display: grid; gap: 0.75rem; }
+  .ch { display: flex; gap: 1rem; align-items: center; padding: 1.1rem 1.2rem; background: #fff; border: 1px solid var(--border); border-radius: var(--radius); text-decoration: none; color: var(--ink); }
+  .ch > :global(svg) { flex: none; color: var(--gold-600); }
+  .ch span { display: block; font-size: 0.78rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; }
+  .ch strong { font: 700 1rem/1.35 var(--font-head); color: var(--navy); }
+  .ch strong a { text-decoration: none; }
+  a.ch:hover { border-color: var(--navy); }
+  .ch--wa { background: #f1faf5; border-color: #cfe9da; }
+  .ch--wa > :global(svg) { color: #128c4a; }
+  .tabs { display: inline-flex; padding: 4px; background: #fff; border: 1px solid var(--border); border-radius: 999px; margin-bottom: 1rem; }
+  .tabs button { border: 0; background: none; padding: 0.7rem 1.2rem; border-radius: 999px; font: 650 0.92rem/1 var(--font-head); color: var(--muted); cursor: pointer; }
+  .tabs button[aria-selected='true'] { background: var(--navy); color: #fff; }
+  .panel { padding: clamp(1.4rem, 3vw, 2.2rem); box-shadow: var(--shadow); position: relative; }
+  .anchor { position: absolute; top: -120px; }
+  @media (max-width: 900px) { .ct { grid-template-columns: 1fr; } .ct__forms { order: -1; } }
+</style>

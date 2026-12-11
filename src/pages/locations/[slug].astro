@@ -1,0 +1,58 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import PropertyCard from '../../components/PropertyCard.astro';
+import LeadForm from '../../components/LeadForm.astro';
+import Icon from '../../components/Icon.astro';
+import { LOCATIONS, type Location } from '../../data/locations';
+import { byLocation, sortLatest } from '../../data/properties';
+import { breadcrumbs } from '../../lib/schema';
+
+export function getStaticPaths() {
+  return LOCATIONS.map((l) => ({ params: { slug: l.slug }, props: { l } }));
+}
+const { l } = Astro.props as { l: Location };
+const items = sortLatest(byLocation(l.slug));
+const others = LOCATIONS.filter((x) => x.slug !== l.slug);
+---
+<Base title={l.seoTitle} description={l.seoDescription} schema={breadcrumbs(Astro.site, [{ label: 'Locations', href: '/locations' }, { label: l.name, href: `/locations/${l.slug}` }])}>
+  <PageHero title={l.headline} lead={l.intro[0]} crumbs={[{ label: 'Locations', href: '/locations' }, { label: l.name }]} eyebrow={`${l.name} · Kanyakumari district`} />
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <h2>{items.length ? `Properties in ${l.name}` : `Looking in ${l.name}?`}</h2>
+        <p>{l.intro[1]}</p>
+      </div>
+      {items.length > 0 ? (
+        <div class="grid grid--3">{items.map((p, i) => <PropertyCard property={p} reveal={i} />)}</div>
+      ) : (
+        <div class="card req">
+          <div>
+            <h3>Register your requirement for {l.name}</h3>
+            <p class="muted">Tell us your budget and plot size. We'll call you as soon as a matching property is available.</p>
+          </div>
+          <LeadForm id="loc-form" submitLabel="Notify me" />
+        </div>
+      )}
+    </div>
+  </section>
+
+  <section class="section section--white">
+    <div class="container">
+      <p class="eyebrow">Nearby areas</p>
+      <div class="others">
+        {others.map((o) => <a href={`/locations/${o.slug}`}><Icon name="pin" size={16} />{o.name}<Icon name="arrow" size={16} /></a>)}
+        <a href="/properties"><Icon name="search" size={16} />All properties<Icon name="arrow" size={16} /></a>
+      </div>
+    </div>
+  </section>
+</Base>
+<style>
+  .req { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 2rem; padding: 2rem; }
+  @media (max-width: 860px) { .req { grid-template-columns: 1fr; } }
+  .others { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .others a { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.75rem 1.1rem; border: 1px solid var(--border); border-radius: 999px; text-decoration: none; font: 650 0.95rem/1 var(--font-head); color: var(--navy); background: var(--ivory); }
+  .others a:hover { border-color: var(--navy); }
+  .others :global(svg):first-child { color: var(--gold-600); }
+</style>

@@ -1,0 +1,69 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { SITE, waLink } from '../data/site';
+import { LOCATIONS } from '../data/locations';
+const year = new Date().getFullYear();
+---
+<footer class="ftr">
+  <div class="container ftr__grid">
+    <div class="ftr__brand">
+      <Logo light />
+      <p>Helping families and investors find the right land and homes across Kanyakumari district and the Tamil Nadu–Kerala border.</p>
+      <p class="ftr__tag">{SITE.tagline}</p>
+      <div class="ftr__social">
+        <a href={SITE.social.instagram} target="_blank" rel="noopener" aria-label="Instagram"><Icon name="instagram" /></a>
+        <a href={SITE.social.facebook} target="_blank" rel="noopener" aria-label="Facebook"><Icon name="facebook" /></a>
+        <a href={SITE.social.threads} target="_blank" rel="noopener" aria-label="Threads"><Icon name="threads" /></a>
+      </div>
+    </div>
+    <div>
+      <h3>Properties</h3>
+      <ul>
+        <li><a href="/properties">All properties</a></li>
+        <li><a href="/properties/land">Land &amp; plots</a></li>
+        <li><a href="/properties/houses">Houses</a></li>
+        <li><a href="/sell-property">Sell your property</a></li>
+        <li><a href="/land-price-calculator">Land price calculator</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Locations</h3>
+      <ul>
+        {LOCATIONS.map((l) => <li><a href={`/locations/${l.slug}`}>{l.name}</a></li>)}
+      </ul>
+    </div>
+    <div>
+      <h3>Contact</h3>
+      <ul class="ftr__contact">
+        <li><Icon name="phone" size={16} /><a href={`tel:${SITE.phone}`} data-track="phone_click">{SITE.phoneDisplay}</a></li>
+        <li><Icon name="chat" size={16} /><a href={waLink('Hi V Hunt Properties, I would like to know more about your properties.')} target="_blank" rel="noopener" data-track="whatsapp_click">WhatsApp us</a></li>
+        <li><Icon name="pin" size={16} /><span>{SITE.address}</span></li>
+        <li><Icon name="clock" size={16} /><span>{SITE.hours}</span></li>
+      </ul>
+    </div>
+  </div>
+  <div class="container ftr__legal">
+    <p>© {year} {SITE.name}. Property details are shared in good faith and are subject to availability, verification and approvals. Please verify all documents before purchase.</p>
+    <nav aria-label="Legal"><a href="/about">About</a><a href="/blog">Buyer guide</a><a href="/privacy-policy">Privacy</a><a href="/terms">Terms</a></nav>
+  </div>
+</footer>
+<style>
+  .ftr { background: var(--navy-900); color: #9fb0c4; padding: 4rem 0 1.5rem; font-size: 0.93rem; }
+  .ftr__grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1.2fr; gap: 2.5rem; }
+  .ftr h3 { color: #fff; font-size: 0.95rem; margin-bottom: 1rem; }
+  .ftr ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
+  .ftr a { color: #c9d4e1; text-decoration: none; }
+  .ftr a:hover { color: var(--gold); }
+  .ftr__brand p { margin-top: 1.1rem; max-width: 320px; }
+  .ftr__tag { font: 700 0.85rem/1 var(--font-head); color: var(--gold); letter-spacing: 0.12em; text-transform: uppercase; }
+  .ftr__social { display: flex; gap: 0.6rem; }
+  .ftr__social a { width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 50%; }
+  .ftr__social a:hover { border-color: var(--gold); }
+  .ftr__contact li { display: flex; gap: 0.6rem; align-items: flex-start; }
+  .ftr__contact :global(svg) { margin-top: 4px; color: var(--gold); flex: none; }
+  .ftr__legal { display: flex; justify-content: space-between; gap: 1.5rem; flex-wrap: wrap; border-top: 1px solid rgba(255, 255, 255, 0.08); margin-top: 3rem; padding-top: 1.5rem; font-size: 0.8rem; color: #7f93ab; }
+  .ftr__legal p { max-width: 720px; margin: 0; }
+  .ftr__legal nav { display: flex; gap: 1.2rem; }
+  @media (max-width: 900px) { .ftr__grid { grid-template-columns: 1fr 1fr; } .ftr__brand { grid-column: 1 / -1; } }
+</style>

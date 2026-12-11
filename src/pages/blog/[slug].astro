@@ -1,0 +1,41 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import Icon from '../../components/Icon.astro';
+import { breadcrumbs } from '../../lib/schema';
+import { SITE } from '../../data/site';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog', (p) => !p.data.draft);
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+const { post } = Astro.props;
+const { Content } = await render(post);
+const d = post.data;
+const url = new URL(`/blog/${post.id}`, Astro.site).href;
+const article = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: d.title,
+  description: d.description,
+  datePublished: d.pubDate.toISOString(),
+  dateModified: (d.updatedDate ?? d.pubDate).toISOString(),
+  mainEntityOfPage: url,
+  author: { '@type': 'Organization', name: SITE.name },
+  publisher: { '@id': new URL('/#org', Astro.site).href },
+};
+---
+<Base title={`${d.title} | V Hunt Properties`} description={d.description} type="article" schema={[article, breadcrumbs(Astro.site, [{ label: 'Buyer guide', href: '/blog' }, { label: d.title, href: `/blog/${post.id}` }])]}>
+  <PageHero eyebrow={d.category} title={d.title} lead={d.description} crumbs={[{ label: 'Buyer guide', href: '/blog' }, { label: d.category }]}>
+    <p class="meta"><Icon name="clock" size={16} />{d.readMinutes} min read · {d.pubDate.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+  </PageHero>
+  <article class="section">
+    <div class="container"><div class="prose"><Content /></div></div>
+  </article>
+  <CtaBand />
+</Base>
+<style>
+  .meta { display: flex; align-items: center; gap: 0.4rem; margin-top: 1.2rem !important; font-size: 0.9rem; color: #a9b8ca; }
+</style>

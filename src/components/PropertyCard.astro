@@ -1,0 +1,90 @@
+---
+import Icon from './Icon.astro';
+import PropertyMedia from './PropertyMedia.astro';
+import type { Property } from '../data/properties';
+import { getLocation } from '../data/locations';
+import { inr, priceLabel, sqft, categoryLabel } from '../lib/format';
+import { waLink } from '../data/site';
+interface Props { property: Property; reveal?: number }
+const { property: p, reveal } = Astro.props;
+const url = `/properties/${p.slug}`;
+const loc = getLocation(p.location);
+---
+<article
+  class="pc"
+  data-reveal={reveal}
+  data-category={p.category}
+  data-location={p.location}
+  data-price={p.priceConfirmed && p.priceTotal != null ? p.priceTotal : ''}
+  data-cents={p.sizeCents ?? ''}
+  data-beds={p.bedrooms ?? ''}
+  data-sqft={p.builtUpSqft ?? ''}
+  data-availability={p.availability}
+  data-date={p.listedAt}
+>
+  <a class="pc__media" href={url} tabindex="-1" aria-hidden="true">
+    <PropertyMedia property={p} />
+    <div class="pc__badges">
+      <span class="badge badge--navy">{p.id}</span>
+      {p.urgent && <span class="badge badge--gold">Priority sale</span>}
+    </div>
+    <span class:list={['badge pc__avail', { 'badge--success': p.availability === 'available' }]}><span class="dot"></span>{p.availability === 'available' ? 'Available' : p.availability === 'reserved' ? 'Reserved' : 'Sold'}</span>
+  </a>
+  <div class="pc__body">
+    <p class="pc__cat">{categoryLabel(p.category)} · <Icon name="pin" size={14} /> {loc?.name}</p>
+    <h3 class="pc__title"><a href={url}>{p.title}</a></h3>
+    <ul class="pc__stats">
+      {p.sizeCents && <li><Icon name="area" size={16} />{p.sizeCents} cents <span>({sqft(p.sizeCents)} sq. ft.)</span></li>}
+      {p.bedrooms && <li><Icon name="bed" size={16} />{p.bedrooms} BHK</li>}
+      {p.builtUpSqft && <li><Icon name="ruler" size={16} />{p.builtUpSqft.toLocaleString('en-IN')} sq. ft. built-up</li>}
+    </ul>
+    <div class="pc__foot">
+      <div class="pc__price">
+        <strong>{priceLabel(p)}</strong>
+        <small>
+          {p.pricePerCent ? `${inr(p.pricePerCent)} / cent` : p.priceConfirmed ? 'Total price' : 'Unit being confirmed'}
+          {p.negotiable && ' · Negotiable'}
+        </small>
+      </div>
+      <div class="pc__actions">
+        <a class="pc__wa" href={waLink(`Hi, I'm interested in ${p.id} – ${p.title}. Please share details.`)} target="_blank" rel="noopener" aria-label={`WhatsApp about ${p.id}`} data-track="whatsapp_click" data-property-id={p.id}><Icon name="chat" /></a>
+        <a class="btn btn--sm" href={url}>View<Icon name="arrow" size={16} /></a>
+      </div>
+    </div>
+  </div>
+</article>
+
+<style>
+  .pc { display: flex; flex-direction: column; background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease), border-color 0.3s; }
+  .pc:hover { transform: translateY(-4px); box-shadow: var(--shadow); border-color: #d9dde3; }
+  .pc__media { position: relative; display: block; aspect-ratio: 16 / 10.5; overflow: hidden; }
+  .pc__media :global(.pm) { transition: transform 0.8s var(--ease); }
+  .pc:hover .pc__media :global(.pm) { transform: scale(1.04); }
+  .pc__badges { position: absolute; top: 0.85rem; left: 0.85rem; display: flex; gap: 0.4rem; }
+  .pc__avail { position: absolute; top: 0.85rem; right: 0.85rem; }
+  .pc__body { display: flex; flex-direction: column; flex: 1; padding: 1.2rem 1.25rem 1.25rem; }
+  .pc__cat { display: flex; align-items: center; gap: 0.3rem; margin: 0 0 0.45rem; font-size: 0.82rem; color: var(--muted); }
+  .pc__title { font-size: 1.12rem; margin-bottom: 0.8rem; }
+  .pc__title a { color: var(--navy); text-decoration: none; }
+  .pc__title a::after { content: ''; position: absolute; inset: 0; }
+  .pc { position: relative; }
+  .pc__stats { list-style: none; padding: 0; margin: 0 0 1.1rem; display: flex; flex-wrap: wrap; gap: 0.45rem 1rem; font-size: 0.88rem; color: var(--ink); }
+  .pc__stats li { display: inline-flex; align-items: center; gap: 0.35rem; }
+  .pc__stats :global(svg) { color: var(--gold-600); }
+  .pc__stats span { color: var(--muted); }
+  .pc__foot { margin-top: auto; display: flex; align-items: end; justify-content: space-between; gap: 1rem; padding-top: 1rem; border-top: 1px dashed var(--border); }
+  .pc__price strong { display: block; font: 800 1.35rem/1.1 var(--font-head); color: var(--navy); letter-spacing: -0.02em; }
+  .pc__price small { color: var(--muted); font-size: 0.8rem; }
+  .pc__actions { display: flex; gap: 0.5rem; position: relative; z-index: 1; }
+  .pc__wa { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; color: #128c4a; border: 1.5px solid #cfe9da; background: #f1faf5; }
+  .pc__wa:hover { background: #128c4a; color: #fff; }
+  .pc__badges, .pc__avail { z-index: 1; }
+
+  /* list view */
+  :global(.is-list) .pc { flex-direction: row; }
+  :global(.is-list) .pc__media { aspect-ratio: auto; width: 38%; min-height: 230px; flex: none; }
+  @media (max-width: 700px) {
+    :global(.is-list) .pc { flex-direction: column; }
+    :global(.is-list) .pc__media { width: 100%; aspect-ratio: 16 / 10.5; min-height: 0; }
+  }
+</style>

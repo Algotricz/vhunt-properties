@@ -1,0 +1,40 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import Icon from '../../components/Icon.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { LOCATIONS } from '../../data/locations';
+import { byLocation } from '../../data/properties';
+import { breadcrumbs } from '../../lib/schema';
+---
+<Base
+  title="Property Locations in Kanyakumari District | V Hunt Properties"
+  description="Explore land and houses for sale by location — Nagercoil, Palugal, Kiliyoor, Marthandam and the Tamil Nadu–Kerala border."
+  schema={breadcrumbs(Astro.site, [{ label: 'Locations', href: '/locations' }])}
+>
+  <PageHero title="Explore properties by location" lead="We focus on Kanyakumari district and the Tamil Nadu–Kerala border — areas we know well." crumbs={[{ label: 'Locations' }]} />
+  <section class="section">
+    <div class="container grid grid--3">
+      {LOCATIONS.map((l, i) => {
+        const n = byLocation(l.slug).length;
+        return (
+          <a class="lc card" href={`/locations/${l.slug}`} data-reveal={i}>
+            <Icon name="pin" size={26} />
+            <h2>{l.name}</h2>
+            <p>{l.intro[0]}</p>
+            <span>{n ? `${n} propert${n === 1 ? 'y' : 'ies'}` : 'New listings soon'} <Icon name="arrow" size={16} /></span>
+          </a>
+        );
+      })}
+    </div>
+  </section>
+  <CtaBand title="Looking somewhere else in Kanyakumari?" />
+</Base>
+<style>
+  .lc { display: grid; gap: 0.5rem; align-content: start; padding: 1.75rem; text-decoration: none; color: var(--ink); transition: all 0.35s var(--ease); }
+  .lc > :global(svg) { color: var(--gold-600); }
+  .lc h2 { font-size: 1.4rem; margin: 0.3rem 0 0; }
+  .lc p { color: var(--muted); margin: 0; }
+  .lc span { display: inline-flex; gap: 0.35rem; align-items: center; margin-top: 0.6rem; font: 700 0.9rem/1 var(--font-head); color: var(--navy); }
+  .lc:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+</style>

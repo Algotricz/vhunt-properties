@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+---
+<Base title="Page not found | V Hunt Properties" noindex>
+  <section class="section nf">
+    <div class="container">
+      <p class="eyebrow">404</p>
+      <h1>This property may have moved.</h1>
+      <p class="muted">The page you're looking for isn't here — but the right property might be.</p>
+      <div class="btns">
+        <a class="btn btn--gold" href="/properties"><Icon name="search" />Browse properties</a>
+        <a class="btn btn--ghost" href="/contact">Contact us</a>
+      </div>
+    </div>
+  </section>
+</Base>
+<style>
+  .nf { text-align: center; min-height: 55vh; display: grid; place-items: center; }
+  .nf .eyebrow { justify-content: center; }
+  .btns { display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; margin-top: 1.5rem; }
+</style>

@@ -1,0 +1,67 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { breadcrumbs } from '../lib/schema';
+const values = [
+  { i: 'eye', t: 'Transparency', d: 'Clear information and honest communication at every step.' },
+  { i: 'handshake', t: 'Customer satisfaction', d: 'We measure success by buyers who find the right property.' },
+  { i: 'shield', t: 'Professionalism', d: 'Respect for your time, your budget and your decision.' },
+  { i: 'check', t: 'Responsible marketing', d: 'We publish only what is confirmed — no inflated claims.' },
+  { i: 'key', t: 'Long-term relationships', d: 'Many buyers become sellers and referrers. We earn that trust.' },
+];
+---
+<Base
+  title="About V Hunt Properties | Real Estate in Kanyakumari"
+  description="V Hunt Properties helps families and investors discover land and houses across Kanyakumari district with clear information, transparent communication and personal assistance."
+  schema={breadcrumbs(Astro.site, [{ label: 'About', href: '/about' }])}
+>
+  <PageHero eyebrow="About us" title="Helping you find the right property — clearly and simply" crumbs={[{ label: 'About' }]} />
+
+  <section class="section">
+    <div class="container about">
+      <div class="prose">
+        <p class="lede">V Hunt Properties is a real estate service brand focused on helping individuals, families and investors discover suitable properties across Kanyakumari district and surrounding regions.</p>
+        <p>We connect buyers with residential land, houses and property investment opportunities based on their location preferences, requirements and budgets. Our approach is built on clear property information, transparent communication, personalised assistance and a convenient discovery experience.</p>
+        <p>From finding the right property to arranging site visits and facilitating discussions, we aim to simplify the property-buying journey — whether you're building your first home or growing an investment.</p>
+      </div>
+      <div class="vm">
+        <div class="card"><p class="eyebrow">Vision</p><p>To become a trusted real estate discovery and property marketing brand across Kanyakumari and neighbouring regions.</p></div>
+        <div class="card"><p class="eyebrow">Mission</p><p>To combine local market knowledge, digital technology, transparent communication and personalised customer assistance.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--white">
+    <div class="container">
+      <div class="section-head"><p class="eyebrow">Our values</p><h2>What we stand for</h2></div>
+      <div class="grid grid--3 vals">
+        {values.map((v, i) => (
+          <div class="val" data-reveal={i}><Icon name={v.i as any} size={24} /><h3>{v.t}</h3><p>{v.d}</p></div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container cover">
+      <div><p class="eyebrow">Where we work</p><h2>Kanyakumari district &amp; the Kerala border</h2></div>
+      <p>Nagercoil · Palugal · Kiliyoor · Marthandam · Parassala side · and surrounding villages. We speak <strong>Tamil, English and Malayalam</strong>.</p>
+    </div>
+  </section>
+  <CtaBand />
+</Base>
+<style>
+  .about { display: grid; grid-template-columns: 1.3fr 1fr; gap: 3rem; align-items: start; }
+  .lede { font: 600 1.3rem/1.5 var(--font-head); color: var(--navy); }
+  .vm { display: grid; gap: 1rem; }
+  .vm .card { padding: 1.6rem; }
+  .vm .card p:last-child { margin: 0; font-size: 1.05rem; color: var(--navy); font-weight: 500; }
+  .val { padding: 1.5rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--ivory); }
+  .val :global(svg) { color: var(--gold-600); margin-bottom: 0.7rem; }
+  .val p { color: var(--muted); margin: 0; }
+  .cover { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: end; }
+  .cover p { font-size: 1.15rem; margin: 0; }
+  @media (max-width: 860px) { .about, .cover { grid-template-columns: 1fr; } }
+</style>

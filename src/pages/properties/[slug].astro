@@ -1,0 +1,266 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import PropertyMedia from '../../components/PropertyMedia.astro';
+import PropertyCard from '../../components/PropertyCard.astro';
+import LeadForm from '../../components/LeadForm.astro';
+import { PROPERTIES, type Property } from '../../data/properties';
+import { getLocation } from '../../data/locations';
+import { SITE, waLink } from '../../data/site';
+import { inr, inrFull, priceLabel, sqft, categoryLabel } from '../../lib/format';
+import { breadcrumbs } from '../../lib/schema';
+
+export function getStaticPaths() {
+  return PROPERTIES.map((p) => ({ params: { slug: p.slug }, props: { p } }));
+}
+const { p } = Astro.props as { p: Property };
+const loc = getLocation(p.location)!;
+const url = new URL(`/properties/${p.slug}`, Astro.site).href;
+const catHref = p.category === 'house' ? '/properties/houses' : '/properties/land';
+const catName = p.category === 'house' ? 'Houses' : 'Land';
+const waText = `Hi V Hunt Properties, I'm interested in ${p.id} – ${p.title}. Please share more details.\n${url}`;
+const similar = PROPERTIES.filter((x) => x.id !== p.id).sort((a, b) => Number(b.category === p.category) - Number(a.category === p.category)).slice(0, 3);
+
+const stats = [
+  p.sizeCents && { icon: 'area', label: 'Land area', value: `${p.sizeCents} cents`, sub: `${sqft(p.sizeCents)} sq. ft.` },
+  p.pricePerCent && { icon: 'calc', label: 'Price per cent', value: inr(p.pricePerCent), sub: p.negotiable ? 'Negotiable' : '' },
+  p.bedrooms && { icon: 'bed', label: 'Bedrooms', value: `${p.bedrooms}`, sub: 'Attached bathrooms' },
+  p.builtUpSqft && { icon: 'ruler', label: 'Built-up area', value: `${p.builtUpSqft.toLocaleString('en-IN')} sq. ft.`, sub: '' },
+].filter(Boolean) as { icon: string; label: string; value: string; sub: string }[];
+
+const desc = `${p.summary} ${p.priceConfirmed && p.priceTotal ? `Asking price ${inr(p.priceTotal)}${p.negotiable ? ' (negotiable)' : ''}.` : ''} Property ID ${p.id}.`.slice(0, 300);
+
+const listing = {
+  '@context': 'https://schema.org',
+  '@type': 'RealEstateListing',
+  name: p.title,
+  description: p.summary,
+  url,
+  datePosted: p.listedAt,
+  identifier: p.id,
+  image: p.images.length ? p.images.map((i) => new URL(i.src, Astro.site).href) : undefined,
+  about: {
+    '@type': p.category === 'house' ? 'SingleFamilyResidence' : 'Place',
+    name: p.title,
+    address: { '@type': 'PostalAddress', addressLocality: p.locality, addressRegion: 'Tamil Nadu', addressCountry: 'IN' },
+    ...(p.bedrooms ? { numberOfRooms: p.bedrooms } : {}),
+    ...(p.builtUpSqft ? { floorSize: { '@type': 'QuantitativeValue', value: p.builtUpSqft, unitCode: 'FTK' } } : {}),
+  },
+  ...(p.priceConfirmed && p.priceTotal
+    ? { offers: { '@type': 'Offer', price: p.priceTotal, priceCurrency: 'INR', availability: p.availability === 'available' ? 'https://schema.org/InStock' : 'https://schema.org/SoldOut', seller: { '@id': new URL('/#org', Astro.site).href } } }
+    : {}),
+};
+const mapSrc = p.mapQuery ? `https://maps.google.com/maps?q=${encodeURIComponent(p.mapQuery)}&z=15&output=embed` : null;
+---
+<Base
+  title={`${p.title} | ${p.priceConfirmed && p.priceTotal ? inr(p.priceTotal) : 'Price on request'} | V Hunt Properties`}
+  description={desc}
+  image={p.images[0]?.src}
+  waText={waText}
+  schema={[listing, breadcrumbs(Astro.site, [{ label: 'Properties', href: '/properties' }, { label: catName, href: catHref }, { label: p.title, href: `/properties/${p.slug}` }])]}
+>
+  <section class="pd-top">
+    <div class="container">
+      <nav aria-label="Breadcrumb">
+        <ol class="crumbs crumbs--dark">
+          <li><a href="/">Home</a></li>
+          <li><a href="/properties">Properties</a></li>
+          <li><a href={catHref}>{catName}</a></li>
+          <li aria-current="page">{p.id}</li>
+        </ol>
+      </nav>
+      <div class="pd-title">
+        <div>
+          <div class="pd-tags">
+            <span class="badge badge--navy">{p.id}</span>
+            <span class="badge badge--success"><span class="dot"></span>{p.availability === 'available' ? 'Available' : p.availability}</span>
+            {p.urgent && <span class="badge badge--gold">Priority sale</span>}
+            <span class="badge">{categoryLabel(p.category)}</span>
+          </div>
+          <h1>{p.title}</h1>
+          <p class="pd-loc"><Icon name="pin" size={18} />{p.locality} · <a href={`/locations/${loc.slug}`}>More in {loc.name}</a></p>
+        </div>
+        <div class="pd-price">
+          <strong>{priceLabel(p)}</strong>
+          <span>{p.priceConfirmed ? (p.pricePerCent ? `${inrFull(p.priceTotal!)} total` : 'Total asking price') : p.priceNote}{p.negotiable && ' · Negotiable'}</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="container gallery">
+    <div class="gallery__main"><PropertyMedia property={p} eager /></div>
+    {p.images.length > 1 && (
+      <div class="gallery__thumbs">
+        {p.images.slice(1, 5).map((_, i) => <div><PropertyMedia property={p} index={i + 1} /></div>)}
+      </div>
+    )}
+    <button class="gallery__share btn btn--sm btn--ghost" type="button" data-share data-title={p.title}><Icon name="share" size={16} />Share</button>
+  </section>
+
+  <div class="container pd">
+    <div class="pd__main">
+      <div class="stats">
+        {stats.map((s) => (
+          <div class="stat"><Icon name={s.icon as any} size={22} /><span>{s.label}</span><strong>{s.value}</strong>{s.sub && <small>{s.sub}</small>}</div>
+        ))}
+      </div>
+
+      <section class="blk">
+        <h2>About this property</h2>
+        {p.description.map((d) => <p>{d}</p>)}
+      </section>
+
+      <section class="blk">
+        <h2>Highlights</h2>
+        <ul class="ticks">{p.highlights.map((h) => <li><Icon name="check" size={18} />{h}</li>)}</ul>
+      </section>
+
+      {p.facts.length > 0 && (
+        <section class="blk">
+          <h2>Property details</h2>
+          <dl class="facts">
+            <div><dt>Property ID</dt><dd>{p.id}</dd></div>
+            <div><dt>Type</dt><dd>{categoryLabel(p.category)}</dd></div>
+            {p.facts.map((f) => <div><dt>{f.label}</dt><dd>{f.value}</dd></div>)}
+            <div><dt>Price</dt><dd>{p.priceConfirmed ? inrFull(p.priceTotal!) : `${inr(p.priceTotal)} — ${p.priceNote}`}</dd></div>
+            {p.pricePerCent && <div><dt>Price per cent</dt><dd>{inrFull(p.pricePerCent)}</dd></div>}
+            <div><dt>Negotiable</dt><dd>{p.negotiable ? 'Yes' : 'Contact us'}</dd></div>
+            <div><dt>Suitable for</dt><dd>{p.idealFor.join(', ')}</dd></div>
+          </dl>
+          <p class="note">Road width, facing, water, electricity, approvals and ownership documents are shared on request once confirmed with the owner. <a href={waLink(`Hi, please share the documents and road access details for ${p.id}.`)} target="_blank" rel="noopener" data-track="whatsapp_click" data-property-id={p.id}>Ask for documents</a></p>
+        </section>
+      )}
+
+      <section class="blk">
+        <h2>Nearby landmarks</h2>
+        <ul class="lms">{p.landmarks.map((l) => <li><Icon name="pin" size={16} />{l}</li>)}</ul>
+      </section>
+
+      {p.videoUrl && (
+        <section class="blk">
+          <h2>Video walkthrough</h2>
+          <div class="video"><iframe src={p.videoUrl} title={`${p.title} video`} loading="lazy" allowfullscreen></iframe></div>
+        </section>
+      )}
+
+      {mapSrc && (
+        <section class="blk">
+          <h2>Location</h2>
+          <div class="map" data-map data-src={mapSrc}>
+            <button type="button" class="btn btn--ghost" data-load-map><Icon name="pin" />Show area map</button>
+            <p class="muted">Approximate area shown. Exact location is shared before your site visit.</p>
+          </div>
+        </section>
+      )}
+
+      {p.brochureUrl && <a class="btn btn--ghost" href={p.brochureUrl} download><Icon name="file" />Download brochure</a>}
+
+      <p class="disclaimer">Information is provided in good faith based on details shared by the owner and is subject to change, availability, verification and approvals. Buyers should independently verify all documents, measurements and approvals before purchase.</p>
+    </div>
+
+    <aside class="pd__side">
+      <div class="side card" id="visit">
+        <p class="eyebrow">Interested?</p>
+        <h2>Book a site visit</h2>
+        <div class="side__quick">
+          <a class="btn btn--wa" href={waLink(waText)} target="_blank" rel="noopener" data-track="whatsapp_click" data-property-id={p.id}><Icon name="chat" />WhatsApp</a>
+          <a class="btn btn--ghost" href={`tel:${SITE.phone}`} data-track="phone_click" data-property-id={p.id}><Icon name="phone" />Call</a>
+        </div>
+        <div class="side__or"><span>or request a visit</span></div>
+        <LeadForm kind="visit" propertyId={p.id} compact id="pd-form" />
+      </div>
+    </aside>
+  </div>
+
+  <section class="section section--white">
+    <div class="container">
+      <div class="section-head section-head--row">
+        <div><p class="eyebrow">Similar properties</p><h2>You may also like</h2></div>
+        <a class="btn btn--ghost" href="/properties">All properties<Icon name="arrow" size={16} /></a>
+      </div>
+      <div class="grid grid--3">{similar.map((s) => <PropertyCard property={s} />)}</div>
+    </div>
+  </section>
+</Base>
+
+<script define:vars={{ id: p.id, cat: p.category, price: p.priceConfirmed ? p.priceTotal : null }}>
+  window.addEventListener('load', () => window.vhTrack && window.vhTrack('view_property', { property_id: id, category: cat, value: price, currency: 'INR' }));
+</script>
+<script>
+  document.querySelector<HTMLButtonElement>('[data-share]')?.addEventListener('click', async (e) => {
+    const b = e.currentTarget as HTMLButtonElement;
+    const data = { title: b.dataset.title, url: location.href.split('?')[0] };
+    (window as any).vhTrack?.('share_property', { page: location.pathname });
+    if (navigator.share) { try { await navigator.share(data); } catch {} return; }
+    await navigator.clipboard?.writeText(data.url);
+    const t = b.innerHTML; b.textContent = 'Link copied'; setTimeout(() => (b.innerHTML = t), 1800);
+  });
+  document.querySelector('[data-load-map]')?.addEventListener('click', (e) => {
+    const box = (e.currentTarget as HTMLElement).closest<HTMLElement>('[data-map]')!;
+    box.innerHTML = `<iframe src="${box.dataset.src}" title="Area map" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>`;
+    box.classList.add('is-loaded');
+  });
+</script>
+
+<style>
+  .pd-top { padding: 1.75rem 0 1.5rem; }
+  .crumbs--dark a { color: var(--muted); }
+  .crumbs--dark li + li::before { color: #c4cbd4; }
+  .crumbs--dark [aria-current] { color: var(--navy); font-weight: 600; }
+  .pd-title { display: flex; justify-content: space-between; align-items: end; gap: 1.5rem; flex-wrap: wrap; }
+  .pd-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.9rem; }
+  .pd-title h1 { font-size: clamp(1.7rem, 3.6vw, 2.6rem); max-width: 760px; margin-bottom: 0.4rem; }
+  .pd-loc { display: flex; align-items: center; gap: 0.35rem; color: var(--muted); margin: 0; flex-wrap: wrap; }
+  .pd-loc :global(svg) { color: var(--gold-600); }
+  .pd-price { text-align: right; }
+  .pd-price strong { display: block; font: 800 clamp(1.8rem, 3.4vw, 2.5rem)/1 var(--font-head); color: var(--navy); letter-spacing: -0.03em; }
+  .pd-price span { font-size: 0.88rem; color: var(--muted); }
+  @media (max-width: 700px) { .pd-price { text-align: left; } }
+
+  .gallery { position: relative; display: grid; grid-template-columns: 2fr 1fr; gap: 0.75rem; }
+  .gallery__main { grid-column: 1 / -1; aspect-ratio: 21 / 9; border-radius: 20px; overflow: hidden; }
+  .gallery:has(.gallery__thumbs) .gallery__main { grid-column: 1; aspect-ratio: 16 / 10; }
+  .gallery__thumbs { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+  .gallery__thumbs > div { border-radius: 14px; overflow: hidden; }
+  .gallery__share { position: absolute; top: 1rem; right: 1rem; background: rgba(255, 255, 255, 0.95); }
+  @media (max-width: 700px) { .gallery__main { aspect-ratio: 4 / 3 !important; } .gallery { grid-template-columns: 1fr; } }
+
+  .pd { display: grid; grid-template-columns: 1fr 380px; gap: 2.5rem; padding-block: 2.25rem 4rem; align-items: start; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.75rem; margin-bottom: 2rem; }
+  .stat { display: grid; gap: 0.15rem; padding: 1.1rem 1.15rem; background: #fff; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+  .stat :global(svg) { color: var(--gold-600); margin-bottom: 0.4rem; }
+  .stat span { font-size: 0.78rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+  .stat strong { font: 800 1.2rem/1.2 var(--font-head); color: var(--navy); }
+  .stat small { font-size: 0.8rem; color: var(--muted); }
+  .blk { padding: 1.75rem 0; border-top: 1px solid var(--border); }
+  .blk h2 { font-size: 1.35rem; margin-bottom: 1rem; }
+  .blk p { color: #334155; }
+  .ticks, .lms { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem 1.5rem; }
+  .ticks li, .lms li { display: flex; gap: 0.55rem; align-items: flex-start; }
+  .ticks :global(svg) { color: var(--success); flex: none; margin-top: 3px; }
+  .lms :global(svg) { color: var(--gold-600); flex: none; margin-top: 4px; }
+  @media (max-width: 600px) { .ticks, .lms { grid-template-columns: 1fr; } }
+  .facts { display: grid; grid-template-columns: 1fr 1fr; margin: 0; border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; background: #fff; }
+  .facts div { display: grid; gap: 0.15rem; padding: 0.85rem 1rem; border-bottom: 1px solid var(--border); }
+  .facts div:nth-child(odd) { border-right: 1px solid var(--border); }
+  .facts dt { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+  .facts dd { margin: 0; font-weight: 600; color: var(--ink); }
+  @media (max-width: 600px) { .facts { grid-template-columns: 1fr; } .facts div:nth-child(odd) { border-right: 0; } }
+  .note { margin-top: 1rem; font-size: 0.9rem; padding: 0.9rem 1rem; background: var(--gold-50); border-radius: var(--radius-sm); }
+  .video, .map { aspect-ratio: 16 / 9; border-radius: var(--radius); overflow: hidden; }
+  .video :global(iframe), .map :global(iframe) { width: 100%; height: 100%; border: 0; }
+  .map { display: grid; place-content: center; justify-items: center; gap: 0.5rem; background: #fff url('/pattern.svg') center / 140% no-repeat; border: 1px solid var(--border); text-align: center; padding: 1rem; }
+  .map.is-loaded { display: block; padding: 0; }
+  .map p { font-size: 0.85rem; margin: 0; }
+  .disclaimer { font-size: 0.82rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 1.5rem; margin-top: 1rem; }
+
+  .pd__side { position: sticky; top: 92px; }
+  .side { padding: 1.5rem; box-shadow: var(--shadow); }
+  .side h2 { font-size: 1.4rem; margin-bottom: 1rem; }
+  .side__quick { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+  .side__or { display: flex; align-items: center; gap: 0.75rem; margin: 1.25rem 0 1rem; font-size: 0.8rem; color: var(--muted); }
+  .side__or::before, .side__or::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+  .side :global(.form-grid) { grid-template-columns: 1fr; }
+  @media (max-width: 1000px) { .pd { grid-template-columns: 1fr; } .pd__side { position: static; } }
+</style>
