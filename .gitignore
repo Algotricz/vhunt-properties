@@ -4,3 +4,6 @@ dist
 .env
 .vercel
 .wrangler
+
+.dev.vars
+seed.sql

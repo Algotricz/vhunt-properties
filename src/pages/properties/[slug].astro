@@ -10,10 +10,9 @@ import { SITE, waLink } from '../../data/site';
 import { inr, inrFull, priceLabel, sqft, categoryLabel } from '../../lib/format';
 import { breadcrumbs } from '../../lib/schema';
 
-export function getStaticPaths() {
-  return PROPERTIES.map((p) => ({ params: { slug: p.slug }, props: { p } }));
-}
-const { p } = Astro.props as { p: Property };
+// Rendered on request from the live data, so new listings work without a rebuild.
+const p = PROPERTIES.find((x) => x.slug === Astro.params.slug) as Property | undefined;
+if (!p) return Astro.rewrite('/404');
 const loc = getLocation(p.location)!;
 const url = new URL(`/properties/${p.slug}`, Astro.site).href;
 const catHref = p.category === 'house' ? '/properties/houses' : '/properties/land';

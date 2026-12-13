@@ -1,44 +1,83 @@
 # Admin panel (/admin)
 
-The site uses **Sveltia CMS**, a free, Git-based admin. There is no database: every save becomes a commit in `Algotricz/vhunt-properties`, and Vercel / Cloudflare rebuilds the site in about a minute.
+The admin panel is built into the site and runs on Cloudflare's free tier:
+
+- **Cloudflare D1** (database) stores properties, locations and site settings.
+- **Cloudflare R2** (file storage) stores uploaded photos and brochures, served at `/media/...`.
+- Pages are rendered by Cloudflare when someone visits, so **a save is live within a few seconds**. There's no GitHub commit and no rebuild.
+- Staff sign in with **one password**, so nobody needs a GitHub account.
 
 Open it at **https://<your-domain>/admin**.
 
 ## What the admin can edit
 
-| Section | What it controls | Stored in |
-| --- | --- | --- |
-| Properties | Add / edit / mark sold, **upload photos** (drag to reorder, first = cover), prices, sizes, landmarks, video, map | `src/content/properties/<slug>.json` |
-| Locations | Location pages, area photo, SEO text | `src/content/locations/<slug>.json` |
-| Buyer guide | Blog articles | `src/content/blog/*.md` |
-| Site settings | Phone, WhatsApp, email, address, socials, **homepage hero photo**, about photo | `src/content/settings/site.json` |
+| Section | What it controls |
+| --- | --- |
+| Properties | Add / edit / delete, **upload photos** (drag or arrows to reorder, first = cover), prices, sizes, landmarks, video, brochure, map, homepage, draft |
+| Locations | Location pages, area photo, Google title and description |
+| Site settings | Phone, WhatsApp, email, address, socials, **homepage hero photo**, about photo |
 
-Photos are converted to **WebP and resized to a maximum of 2000 px in the browser** before upload. A 6 MB phone photo becomes about 300 KB, so the site stays fast. Files go to `public/uploads/`.
+Photos are converted to **WebP and resized to a maximum of 2000 px in the browser** before upload. A 6 MB phone photo becomes about 300 KB, so the site stays fast. Every photo needs a short description (it helps Google and screen readers).
 
-Until a property has photos, its card shows a "Site photos coming soon" placeholder. Until a hero photo is set, the homepage shows an illustration. Upload **real photos of the actual property only**.
+**Blog articles** (Buyer guide) are still Markdown files in `src/content/blog/`. A developer edits them and they go live on the next deploy.
 
-## Signing in
+## One-time setup (Cloudflare, free)
 
-### Option A: Access token (works now, best for 1–2 admins)
-1. The admin needs a GitHub account with write access to `Algotricz/vhunt-properties`.
-2. On `/admin`, click **Sign In Using Access Token**. The prompt links to GitHub with the right permissions pre-selected (fine-grained token → this repo → *Contents: Read and write*).
-3. Paste the token. The browser remembers it.
+You need a Cloudflare account and Node 18.20+. Run these from the repo folder.
 
-### Option B: "Sign In with GitHub" button (recommended for non-technical staff)
-The GitHub button needs a small free auth service:
-1. Deploy **Sveltia CMS Authenticator** (`github.com/sveltia/sveltia-cms-auth`) to Cloudflare Workers, following its README. Create a GitHub OAuth app (or GitHub App) and set `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` and `ALLOWED_DOMAINS`.
-2. In `public/admin/config.yml`, uncomment `base_url:` and set it to the worker URL.
-3. Commit. Staff can then click **Sign In with GitHub**.
+1. **Log in:** `npx wrangler login`
+2. **Create the database:** `npx wrangler d1 create vhunt`. Copy the `database_id` it prints into `wrangler.toml` (replace `REPLACE_WITH_D1_DATABASE_ID`) and commit.
+3. **Create the photo bucket:** `npx wrangler r2 bucket create vhunt-media`. Cloudflare may ask you to enable R2 and add a card first. The free tier (10 GB storage, no download fees) costs nothing.
+4. **Create the tables:** `npm run db:migrate`
+5. **Copy the current content into the database:** `npm run db:seed`. This copies `src/content/{properties,locations,settings}` into D1. It's safe to run again: it never overwrites anything saved in the admin.
+6. **Create the Pages project:** Cloudflare dashboard → Workers & Pages → Create → Pages → connect `Algotricz/vhunt-properties`. Framework preset: Astro, build command `npm run build`, output folder `dist`. The D1 and R2 bindings come from `wrangler.toml`.
+7. **Add the variables** in the Pages project → Settings → Variables and secrets (Production):
+   - `ADMIN_PASSWORD`: the password staff will use. Make it long.
+   - `SESSION_SECRET`: a random string of at least 16 characters, e.g. the output of `openssl rand -hex 32`.
+   - `SITE_URL` and the lead / tracking variables from `.env.example`.
+8. Deploy, then open `/admin` and sign in.
 
-Until then, the GitHub button won't work. Use the token sign-in.
+To change the password later, update `ADMIN_PASSWORD`. To sign everyone out, change `SESSION_SECRET`.
+
+### Free-tier limits (plenty for this site)
+
+| Service | Free allowance |
+| --- | --- |
+| Pages / Workers | 100,000 requests a day (page views and photo views; static files like CSS are free and unlimited) |
+| D1 | 5 GB storage, 5 million rows read a day. Each page view reads one row unless something changed. |
+| R2 | 10 GB storage, 10 million reads a month, free downloads |
+
+If photo traffic ever gets close to the daily request limit, connect a custom domain to the R2 bucket (e.g. `media.vhuntproperties.com`) so photos skip the Worker.
+
+## Running it on your computer
+
+```bash
+npm install
+cp .env.example .dev.vars      # then set ADMIN_PASSWORD and SESSION_SECRET in .dev.vars
+npm run db:migrate:local
+npm run db:seed:local
+npm run preview                # builds and serves on http://localhost:8788 with a local D1 + R2
+```
+
+`npm run dev` also works (http://localhost:4321) and uses the same local database.
 
 ## Adding a property: checklist for the admin
-1. Properties → **New Property**.
-2. Property ID in the format `VH-L005` (land) or `VH-H002` (house).
-3. Title: this also becomes the web address, so write it the way people search, e.g. *"5 Cents Residential Plot near Marthandam Junction"*.
-4. Upload photos (front, road access, plot boundary, interiors). Add a short description to each one; this helps Google and accessibility.
-5. Enter the price in rupees (`6500000` = ₹65 lakh). Turn off **Price confirmed** if it isn't final.
-6. Tick **Show on homepage** for featured listings.
-7. **Save**. The listing is live after about a minute.
 
-When a property is sold, set **Availability → Sold**. To hide it completely, tick **Hide from website (draft)**.
+1. Properties → **New property**.
+2. Property ID in the format `VH-L005` (land) or `VH-H002` (house).
+3. Title: this also becomes the web address, so write it the way people search, e.g. *"5 Cents Residential Plot near Marthandam Junction"*. The address is fixed after the first save.
+4. Add photos (front, road access, plot boundary, interiors) and a short description for each.
+5. Enter the price in rupees (`6500000` = ₹65 lakh; the panel shows the lakh/crore value under the box). Turn off **Price confirmed** if it isn't final.
+6. Turn on **Show on homepage** for featured listings.
+7. **Publish**. The listing is live straight away.
+
+When a property is sold, set **Availability → Sold**. To hide it completely, turn on **Hide from website (draft)**.
+
+## How it works (developers)
+
+- `migrations/0001_admin_content.sql`: one `docs` table (collection, slug, JSON) and a `meta.version` row that changes on every save.
+- `src/middleware.ts` → `src/lib/content-store.ts`: on each page request, reads `meta.version`. If it changed, it reloads all documents into `src/data/*`. If D1 isn't connected or seeded, the site uses the JSON files in `src/content/`.
+- `src/pages/api/admin/*`: sign-in (`session`), read (`content`), save/delete (`doc`), upload to R2 (`upload`). Every write checks the session cookie and that the request came from the site itself.
+- `src/pages/media/[...key].ts` serves R2 files with one-year caching (each upload gets a new file name).
+- `public/admin/`: the panel itself (plain HTML/CSS/JS, no build step). Fields are defined at the top of `admin.js`.
+- The sitemap (`/sitemap-index.xml` → `/sitemap-0.xml`) is generated live, so new listings appear in it straight away.

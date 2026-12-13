@@ -7,11 +7,8 @@ import Icon from '../../components/Icon.astro';
 import { breadcrumbs } from '../../lib/schema';
 import { SITE } from '../../data/site';
 
-export async function getStaticPaths() {
-  const posts = await getCollection('blog', (p) => !p.data.draft);
-  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
-}
-const { post } = Astro.props;
+const post = (await getCollection('blog', (p) => !p.data.draft)).find((x) => x.id === Astro.params.slug);
+if (!post) return Astro.rewrite('/404');
 const { Content } = await render(post);
 const d = post.data;
 const url = new URL(`/blog/${post.id}`, Astro.site).href;

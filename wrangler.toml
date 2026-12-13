@@ -1,0 +1,17 @@
+# Cloudflare Pages project for the V Hunt website. See docs/admin-panel.md for setup.
+name = "vhunt-properties"
+compatibility_date = "2025-09-01"
+compatibility_flags = ["nodejs_compat"]
+pages_build_output_dir = "./dist"
+
+# Property, location and settings data edited in /admin
+[[d1_databases]]
+binding = "DB"
+database_name = "vhunt"
+database_id = "REPLACE_WITH_D1_DATABASE_ID" # from: npx wrangler d1 create vhunt
+migrations_dir = "migrations"
+
+# Photos and brochures uploaded in /admin
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "vhunt-media"
