@@ -19,15 +19,16 @@
   "sizeCents": 8.5,
   "builtUpSqft": 1000,
   "bedrooms": 4,
-  "summary": "An independent 4-bedroom house on 8.5 cents with attached bathrooms and a spacious backyard, close to Kiliyoor Bus Stand.",
+  "summary": "A two-floor (ground + first) independent house with 4 bedrooms and attached bathrooms on 8.5 cents, with an interlocked front yard and a spacious backyard, close to Kiliyoor Bus Stand.",
   "description": [
-    "A ready independent house in Kiliyoor on an 8.5-cent plot, with 1,000 sq. ft. of built-up area, four bedrooms — each with an attached bathroom — and a spacious backyard.",
+    "A ready independent house in Kiliyoor on an 8.5-cent plot. The house has two floors (ground + first), with four bedrooms, each with an attached bathroom, and 1,000 sq. ft. of built-up area.",
+    "The front yard is finished with interlock paving, and there is a spacious backyard.",
     "Daily needs are close at hand: Kiliyoor Bus Stand, the Taluk Office and VAO Office are nearby, along with Tamil Nadu Grama Bank (Tholayavattam) and IOB (Maankarai)."
   ],
   "highlights": [
-    "4 bedrooms, all with attached bathrooms",
-    "8.5 cents plot with spacious backyard",
-    "1,000 sq. ft. built-up area",
+    "Ground + first floor, 4 bedrooms with attached bathrooms",
+    "8.5 cents plot",
+    "Interlocked front yard and spacious backyard",
     "Near bus stand, Taluk & VAO offices, banks"
   ],
   "landmarks": [
@@ -47,6 +48,10 @@
       "value": "8.5 cents (3,702.6 sq. ft.)"
     },
     {
+      "label": "Floors",
+      "value": "2 (ground + first floor)"
+    },
+    {
       "label": "Built-up area",
       "value": "1,000 sq. ft."
     },
@@ -55,8 +60,12 @@
       "value": "4 (all with attached bathrooms)"
     },
     {
-      "label": "Outdoor space",
-      "value": "Spacious backyard"
+      "label": "Front yard",
+      "value": "Interlock paving"
+    },
+    {
+      "label": "Backyard",
+      "value": "Spacious"
     }
   ],
   "videoUrl": "",
