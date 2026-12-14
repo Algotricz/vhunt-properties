@@ -11,18 +11,26 @@ export interface Location {
   imageAlt?: string;
 }
 
-// Edited in /admin → stored in src/content/locations/<slug>.json
-const files = import.meta.glob<Omit<Location, 'slug'>>('../content/locations/*.json', { eager: true, import: 'default' });
+// Edited in /admin → stored in Cloudflare D1. src/content/locations/<slug>.json is the
+// starting data and the fallback when D1 isn't set up.
+type LocationFile = Omit<Location, 'slug'>;
+const files = import.meta.glob<LocationFile>('../content/locations/*.json', { eager: true, import: 'default' });
 
-export const LOCATIONS: Location[] = Object.entries(files)
-  .map(([path, d]) => ({
+const build = (entries: [slug: string, d: LocationFile][]): Location[] => entries
+  .map(([slug, d]) => ({
     ...d,
-    slug: path.split('/').pop()!.replace(/\.json$/, ''),
+    slug,
     intro: Array.isArray(d.intro) ? d.intro : [],
     keywords: Array.isArray(d.keywords) ? d.keywords : [],
     order: Number(d.order) || 99,
     image: d.image || undefined,
   }))
   .sort((a, b) => a.order - b.order);
+
+// `let` so imports stay live: setLocations() swaps in the latest data from D1.
+export let LOCATIONS: Location[] = build(
+  Object.entries(files).map(([path, d]): [string, LocationFile] => [path.split('/').pop()!.replace(/\.json$/, ''), d]),
+);
+export const setLocations = (entries: [string, LocationFile][]) => { LOCATIONS = build(entries); };
 
 export const getLocation = (slug: string) => LOCATIONS.find((l) => l.slug === slug);

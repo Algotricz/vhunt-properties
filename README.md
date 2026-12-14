@@ -11,36 +11,28 @@
 
 ```bash
 npm install
-npm run dev        # http://localhost:4321
-npm run build      # outputs dist/
+cp .env.example .dev.vars   # set ADMIN_PASSWORD and SESSION_SECRET
+npm run db:migrate:local && npm run db:seed:local
+npm run dev        # http://localhost:4321 (uses a local D1 + R2)
+npm run preview    # production build on http://localhost:8788
 ```
 
-## Deploy
+## Deploy (Cloudflare Pages)
 
-### Vercel
-1. Import the repo. Vercel detects Astro (see `vercel.json`).
-2. Add env vars from `.env.example` (at least `SITE_URL` and one lead channel).
-3. `api/lead.js` is deployed automatically as `/api/lead`.
-
-### Cloudflare Pages
-1. Create a Pages project. Build command: `npm run build`. Output: `dist`.
-2. Add the same env vars (under Settings → Variables).
-3. `functions/api/lead.js` is deployed automatically as `/api/lead`. Security headers come from `public/_headers`.
+Follow the one-time setup in `docs/admin-panel.md`: create the D1 database and R2 bucket, run `npm run db:migrate` and `npm run db:seed`, connect the repo as a Pages project (build `npm run build`, output `dist`), and add the variables from `.env.example`. The lead endpoint `/api/lead` is part of the site (`src/pages/api/lead.ts`). Security headers come from `public/_headers`.
 
 ## Where to edit content
 
-Use the **admin panel at `/admin`**. It writes these files and commits them to GitHub:
+Use the **admin panel at `/admin`** for properties, photos, locations, contact details and site photos. These live in Cloudflare D1 and R2. The JSON files in `src/content/{properties,locations,settings}` are only the starting data (copied in by `npm run db:seed`) and the fallback when D1 isn't connected.
 
-| What | File |
+| What | Where |
 | --- | --- |
-| Properties + photos | `src/content/properties/<slug>.json` (photos in `public/uploads/`) |
-| Locations | `src/content/locations/<slug>.json` |
-| Contact details, hero & about photos | `src/content/settings/site.json` |
-| Blog articles | `src/content/blog/*.md` |
+| Properties, photos, locations, contact details | `/admin` |
+| Blog articles | `src/content/blog/*.md` (developers) |
 | Colours, fonts, spacing | `src/styles/global.css` (developers) |
-| Admin fields | `public/admin/config.yml` (developers) |
+| Admin fields | top of `public/admin/admin.js` (developers) |
 
-A property's file name is its URL slug. Unconfirmed prices (`priceConfirmed: false`) are shown with `*` and left out of budget filters.
+Unconfirmed prices (`priceConfirmed: false`) are shown with `*` and left out of budget filters.
 
 ## Leads
 

@@ -1,14 +1,21 @@
 // Company details. Values marked VERIFY must be confirmed by the client before launch.
-// Contact details and site images are edited in /admin → src/content/settings/site.json.
+// Contact details and site images are edited in /admin → stored in Cloudflare D1.
+// src/content/settings/site.json is the starting data and the fallback.
 // Values still to be verified by the client: phone/WhatsApp, email, full address, hours.
 import settings from '../content/settings/site.json';
 
-export const SITE = {
-  ...settings,
+const fixed = {
   areaServed: ['Nagercoil', 'Palugal', 'Kiliyoor', 'Marthandam', 'Kanyakumari District', 'Tamil Nadu–Kerala border'],
   defaultTitle: 'Land & Houses in Kanyakumari | V Hunt Properties',
   defaultDescription:
     'Discover lands, residential plots and houses for sale in Nagercoil, Marthandam and Kanyakumari. Explore properties and book your site visit.',
+};
+
+type Settings = typeof settings;
+// `let` so imports stay live: setSettings() swaps in the latest data from D1.
+export let SITE = { ...settings, ...fixed };
+export const setSettings = (s: Partial<Settings>) => {
+  SITE = { ...settings, ...s, social: { ...settings.social, ...(s.social || {}) }, ...fixed };
 };
 
 export const waLink = (text: string) =>

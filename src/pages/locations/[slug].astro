@@ -8,10 +8,9 @@ import { LOCATIONS, type Location } from '../../data/locations';
 import { byLocation, sortLatest } from '../../data/properties';
 import { breadcrumbs } from '../../lib/schema';
 
-export function getStaticPaths() {
-  return LOCATIONS.map((l) => ({ params: { slug: l.slug }, props: { l } }));
-}
-const { l } = Astro.props as { l: Location };
+// Rendered on request from the live data, so new locations work without a rebuild.
+const l = LOCATIONS.find((x) => x.slug === Astro.params.slug) as Location | undefined;
+if (!l) return Astro.rewrite('/404');
 const items = sortLatest(byLocation(l.slug));
 const others = LOCATIONS.filter((x) => x.slug !== l.slug);
 ---

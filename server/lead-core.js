@@ -1,6 +1,6 @@
 /**
- * Lead intake shared by Vercel (/api/lead.js) and Cloudflare Pages (/functions/api/lead.js).
- * Web-standard APIs only (fetch, crypto.subtle) so it runs on both runtimes.
+ * Lead intake for /api/lead (src/pages/api/lead.ts), running on Cloudflare.
+ * Web-standard APIs only (fetch, crypto.subtle).
  *
  * Env vars (set whichever you use):
  *   RESEND_API_KEY, LEAD_EMAIL_TO, LEAD_EMAIL_FROM   → email each lead via Resend

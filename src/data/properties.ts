@@ -39,8 +39,9 @@ export interface Property {
 }
 
 /**
- * Properties are edited in the admin panel (/admin) and stored as one JSON file per
- * property in src/content/properties/<slug>.json. The file name is the URL slug.
+ * Properties are edited in the admin panel (/admin) and stored in Cloudflare D1
+ * (see src/lib/content-store.ts). The JSON files in src/content/properties/<slug>.json
+ * are the starting data and the fallback when D1 isn't set up. The slug is the URL.
  */
 type PropertyFile = Omit<Property, 'slug'>;
 const files = import.meta.glob<PropertyFile>('../content/properties/*.json', { eager: true, import: 'default' });
@@ -48,10 +49,10 @@ const files = import.meta.glob<PropertyFile>('../content/properties/*.json', { e
 const list = <T,>(v: T[] | undefined | null) => (Array.isArray(v) ? v.filter(Boolean) : []);
 const num = (v: unknown) => (v === '' || v == null || Number.isNaN(Number(v)) ? null : Number(v));
 
-export const PROPERTIES: Property[] = Object.entries(files)
-  .map(([path, d]) => ({
+const build = (entries: [slug: string, d: PropertyFile][]): Property[] => entries
+  .map(([slug, d]) => ({
     ...d,
-    slug: path.split('/').pop()!.replace(/\.json$/, ''),
+    slug,
     priceTotal: num(d.priceTotal),
     pricePerCent: num(d.pricePerCent),
     sizeCents: num(d.sizeCents),
@@ -69,6 +70,12 @@ export const PROPERTIES: Property[] = Object.entries(files)
     listedAt: String(d.listedAt).slice(0, 10),
   }))
   .filter((p) => !(p as Property & { draft?: boolean }).draft);
+
+const fromFiles = Object.entries(files).map(([path, d]): [string, PropertyFile] => [path.split('/').pop()!.replace(/\.json$/, ''), d]);
+
+// `let` so imports stay live: setProperties() swaps in the latest data from D1.
+export let PROPERTIES: Property[] = build(fromFiles);
+export const setProperties = (entries: [string, PropertyFile][]) => { PROPERTIES = build(entries); };
 
 export const sortLatest = (list: Property[]) =>
   [...list].sort((a, b) => b.listedAt.localeCompare(a.listedAt));
