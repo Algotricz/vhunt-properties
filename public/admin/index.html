@@ -7,11 +7,36 @@
     <meta name="theme-color" content="#082645" />
     <title>Admin · V Hunt Properties</title>
     <link rel="icon" href="/favicon-32.png" type="image/png" />
-    <link rel="stylesheet" href="/admin/admin.css" />
+    <link href="/admin/config.yml" type="application/yaml" rel="cms-config-url" />
+    <style>
+      /* Hide developer-only sign-in options unless the URL has ?dev */
+      html:not(.vh-dev) [data-vh-hidden] { display: none !important; }
+    </style>
   </head>
   <body>
-    <div id="app"><p class="boot">Loading…</p></div>
-    <div id="toast" role="status" aria-live="polite"></div>
-    <script src="/admin/admin.js" defer></script>
+    <script>
+      // Admins sign in with email + password (popup at /api/cms-auth).
+      // Relabel Sveltia's login button and hide the token / local-folder options.
+      (function () {
+        if (/[?&]dev\b/.test(location.search)) document.documentElement.classList.add('vh-dev');
+        var relabel = function () {
+          document.querySelectorAll('button').forEach(function (b) {
+            var t = (b.textContent || '').replace(/[\u2066-\u2069]/g, '').trim();
+            if (/^Sign In with GitHub$/i.test(t)) {
+              var label = b.querySelector('span') || b;
+              label.textContent = 'Sign in with email & password';
+            } else if (/^(Sign In Using Access Token|Work with Local Repository)$/i.test(t)) {
+              b.setAttribute('data-vh-hidden', '');
+            }
+          });
+          document.querySelectorAll('p').forEach(function (p) {
+            if (/select the root directory/i.test(p.textContent || '')) p.setAttribute('data-vh-hidden', '');
+          });
+        };
+        new MutationObserver(relabel).observe(document.documentElement, { childList: true, subtree: true });
+      })();
+    </script>
+    <!-- Sveltia CMS (pinned). Reads /admin/config.yml -->
+    <script src="https://unpkg.com/@sveltia/cms@5.7.1/dist/sveltia-cms.js"></script>
   </body>
 </html>
