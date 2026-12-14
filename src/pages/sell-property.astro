@@ -3,14 +3,26 @@ import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icon.astro';
 import { LOCATIONS } from '../data/locations';
-import { waLink } from '../data/site';
+import { SITE, waLink } from '../data/site';
 import { breadcrumbs } from '../lib/schema';
+import FaqBlock from '../components/FaqBlock.astro';
+import { faqSchema, SELLER_FAQS } from '../lib/seo';
+const service = {
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  name: 'Sell your land or house in Kanyakumari district',
+  serviceType: 'Property selling and real estate marketing',
+  description: 'Listing, online promotion, buyer screening and site visits for owners selling land, plots and houses in Kanyakumari district, Tamil Nadu.',
+  provider: { '@id': new URL('/#org', Astro.site).href },
+  areaServed: SITE.areaServed.map((name) => ({ '@type': 'Place', name })),
+  url: new URL('/sell-property', Astro.site).href,
+};
 const turnstile = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
 ---
 <Base
-  title="Sell Your Land or House in Kanyakumari | V Hunt Properties"
+  title="Sell Land or House in Nagercoil & Kanyakumari | List Your Property | V Hunt Properties"
   description="List your land, plot or house in Nagercoil, Marthandam or anywhere in Kanyakumari district. We market it to genuine buyers and manage enquiries and site visits."
-  schema={breadcrumbs(Astro.site, [{ label: 'Sell property', href: '/sell-property' }])}
+  schema={[service, faqSchema(SELLER_FAQS), breadcrumbs(Astro.site, [{ label: 'Sell property', href: '/sell-property' }])]}
   waText="Hi V Hunt Properties, I want to sell my property. Details: "
 >
   <PageHero eyebrow="For property owners" title="Sell your property with V Hunt" lead="Reach serious buyers across Kanyakumari and Kerala through our website, social media and targeted advertising." crumbs={[{ label: 'Sell property' }]} />
@@ -67,6 +79,10 @@ const turnstile = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
         </div>
       </div>
     </div>
+  </section>
+
+  <section class="section section--soft">
+    <div class="container" style="max-width:860px"><FaqBlock faqs={SELLER_FAQS} title="Selling your property: common questions" eyebrow="For owners" id="seller-faq" /></div>
   </section>
 </Base>
 {turnstile && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}

@@ -1,6 +1,0 @@
-User-agent: *
-Allow: /
-Disallow: /thank-you
-Disallow: /admin
-
-Sitemap: https://vhunt-properties.pages.dev/sitemap-index.xml

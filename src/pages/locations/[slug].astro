@@ -7,14 +7,30 @@ import Icon from '../../components/Icon.astro';
 import { LOCATIONS, type Location } from '../../data/locations';
 import { byLocation, sortLatest } from '../../data/properties';
 import { breadcrumbs } from '../../lib/schema';
+import FaqBlock from '../../components/FaqBlock.astro';
+import { faqSchema, locationFaqs } from '../../lib/seo';
+import { SITE, waLink } from '../../data/site';
 
 // Rendered on request from the live data, so new locations work without a rebuild.
 const l = LOCATIONS.find((x) => x.slug === Astro.params.slug) as Location | undefined;
 if (!l) return Astro.rewrite('/404');
 const items = sortLatest(byLocation(l.slug));
 const others = LOCATIONS.filter((x) => x.slug !== l.slug);
+const faqs = locationFaqs(l, items);
+const pageUrl = new URL(`/locations/${l.slug}`, Astro.site).href;
+const place = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: l.headline,
+  url: pageUrl,
+  about: { '@type': 'Place', name: l.name, containedInPlace: { '@type': 'AdministrativeArea', name: 'Kanyakumari district, Tamil Nadu, India' } },
+  mainEntity: {
+    '@type': 'ItemList',
+    itemListElement: items.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: new URL(`/properties/${p.slug}`, Astro.site).href, name: p.title })),
+  },
+};
 ---
-<Base title={l.seoTitle} description={l.seoDescription} schema={breadcrumbs(Astro.site, [{ label: 'Locations', href: '/locations' }, { label: l.name, href: `/locations/${l.slug}` }])}>
+<Base title={l.seoTitle} description={l.seoDescription} image={l.image || items[0]?.images[0]?.src} schema={[place, faqSchema(faqs), breadcrumbs(Astro.site, [{ label: 'Locations', href: '/locations' }, { label: l.name, href: `/locations/${l.slug}` }])]}>
   <PageHero title={l.headline} lead={l.intro[0]} crumbs={[{ label: 'Locations', href: '/locations' }, { label: l.name }]} eyebrow={`${l.name} · Kanyakumari district`} />
   {l.image && (
     <div class="container loc-hero"><img src={l.image} alt={l.imageAlt || l.name} width="1600" height="700" fetchpriority="high" decoding="async" /></div>
@@ -40,6 +56,24 @@ const others = LOCATIONS.filter((x) => x.slug !== l.slug);
     </div>
   </section>
 
+  <section class="section section--soft">
+    <div class="container sell-loc">
+      <div>
+        <p class="eyebrow">For owners in {l.name}</p>
+        <h2>Selling land or a house in {l.name}?</h2>
+        <p>List it with {SITE.name}. We create a clear listing page, promote it to buyers on Google, Instagram and Facebook, and handle enquiries and site visits.</p>
+      </div>
+      <div class="sell-loc__cta">
+        <a class="btn btn--gold" href="/sell-property" data-track="cta_sell">List your property<Icon name="arrow" size={16} /></a>
+        <a class="btn btn--ghost" href={waLink(`Hi V Hunt Properties, I want to sell my property in ${l.name}. Details: `)} target="_blank" rel="noopener" data-track="whatsapp_click"><Icon name="chat" />WhatsApp us</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container narrow"><FaqBlock faqs={faqs} title={`Buying and selling property in ${l.name}`} id="location-faq" /></div>
+  </section>
+
   <section class="section section--white">
     <div class="container">
       <p class="eyebrow">Nearby areas</p>
@@ -51,6 +85,10 @@ const others = LOCATIONS.filter((x) => x.slug !== l.slug);
   </section>
 </Base>
 <style>
+  .sell-loc { display: grid; grid-template-columns: 1.4fr 1fr; gap: 2rem; align-items: center; }
+  .sell-loc__cta { display: flex; gap: 0.75rem; flex-wrap: wrap; justify-content: flex-end; }
+  .narrow { max-width: 860px; }
+  @media (max-width: 860px) { .sell-loc { grid-template-columns: 1fr; } .sell-loc__cta { justify-content: flex-start; } }
   .loc-hero { margin-top: 2rem; }
   .loc-hero img { width: 100%; aspect-ratio: 21 / 8; object-fit: cover; border-radius: var(--radius-lg); }
   @media (max-width: 700px) { .loc-hero img { aspect-ratio: 4 / 3; } }

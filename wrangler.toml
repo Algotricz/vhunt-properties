@@ -9,6 +9,8 @@ pages_build_output_dir = "./dist"
 [vars]
 SITE_URL = "https://vhunt-properties.pages.dev"
 ADMIN_EMAIL = "team@vhunt.com"
+# IndexNow key (public by design; the same value is in public/<key>.txt)
+INDEXNOW_KEY = "64d6528917e464be9728d76403766200"
 
 # Property, location and settings data edited in /admin
 [[d1_databases]]

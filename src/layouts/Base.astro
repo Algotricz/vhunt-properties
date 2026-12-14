@@ -14,6 +14,7 @@ interface Props {
   noindex?: boolean;
   schema?: Record<string, unknown> | Record<string, unknown>[];
   waText?: string;
+  imageAlt?: string;
 }
 const {
   title = SITE.defaultTitle,
@@ -23,6 +24,7 @@ const {
   noindex = false,
   schema,
   waText,
+  imageAlt,
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname.replace(/\/$/, '') || '/', Astro.site).href;
@@ -43,6 +45,10 @@ const org = {
   areaServed: SITE.areaServed.map((name) => ({ '@type': 'Place', name })),
   sameAs: Object.values(SITE.social),
   knowsLanguage: ['en', 'ta', 'ml'],
+  description:
+    'Real estate service in Kanyakumari district, Tamil Nadu: residential land, plots and independent houses for sale, site visits for buyers, and property marketing for owners who want to sell.',
+  knowsAbout: ['Residential land for sale', 'Plots for sale', 'Independent houses for sale', 'Selling land in Tamil Nadu', 'Land prices per cent', 'Kanyakumari district real estate'],
+  contactPoint: [{ '@type': 'ContactPoint', telephone: SITE.phone, contactType: 'sales', areaServed: 'IN', availableLanguage: ['English', 'Tamil', 'Malayalam'] }],
 };
 const schemas = [org, ...(schema ? (Array.isArray(schema) ? schema : [schema]) : [])];
 
@@ -61,7 +67,9 @@ const GSC = import.meta.env.PUBLIC_GSC_VERIFICATION;
     <link rel="canonical" href={canonical} />
     <link rel="alternate" hreflang="en-IN" href={canonical} />
     <link rel="alternate" hreflang="x-default" href={canonical} />
-    {noindex && <meta name="robots" content="noindex, follow" />}
+    <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'} />
+    <meta name="geo.region" content="IN-TN" />
+    <meta name="geo.placename" content="Nagercoil, Kanyakumari" />
     <meta name="theme-color" content="#082645" />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
@@ -77,8 +85,9 @@ const GSC = import.meta.env.PUBLIC_GSC_VERIFICATION;
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
+    {image === '/og-default.png' && <meta property="og:image:width" content="1200" />}
+    {image === '/og-default.png' && <meta property="og:image:height" content="630" />}
+    <meta property="og:image:alt" content={imageAlt || title} />
     <meta name="twitter:card" content="summary_large_image" />
 
     {schemas.map((s) => <script type="application/ld+json" set:html={JSON.stringify(s)} />)}

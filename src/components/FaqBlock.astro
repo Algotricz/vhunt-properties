@@ -1,0 +1,31 @@
+---
+// Visible FAQ (answer-engine friendly). Pair with faqSchema() in the page's schema prop.
+import type { QA } from '../lib/seo';
+interface Props { faqs: QA[]; title?: string; eyebrow?: string; id?: string }
+const { faqs, title = 'Frequently asked questions', eyebrow = 'Quick answers', id = 'faq' } = Astro.props;
+---
+<section class="faqb" id={id} aria-labelledby={`${id}-h`}>
+  <p class="eyebrow">{eyebrow}</p>
+  <h2 id={`${id}-h`}>{title}</h2>
+  <div class="faqb__list">
+    {faqs.map((f, i) => (
+      <details open={i === 0}>
+        <summary><h3>{f.q}</h3><span class="faqb__pm" aria-hidden="true"></span></summary>
+        <p>{f.a}</p>
+      </details>
+    ))}
+  </div>
+</section>
+<style>
+  .faqb h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); }
+  .faqb__list { margin-top: 1.25rem; border-top: 1px solid var(--line); }
+  .faqb details { border-bottom: 1px solid var(--line); }
+  .faqb summary { display: flex; justify-content: space-between; gap: 1rem; align-items: center; padding: 1.15rem 0; cursor: pointer; list-style: none; }
+  .faqb summary::-webkit-details-marker { display: none; }
+  .faqb summary h3 { margin: 0; font: 600 1.02rem/1.4 var(--font-head); color: var(--ink); }
+  .faqb__pm { position: relative; flex: none; width: 14px; height: 14px; }
+  .faqb__pm::before, .faqb__pm::after { content: ''; position: absolute; left: 0; top: 6.5px; width: 14px; height: 1.5px; background: var(--navy); transition: transform 0.35s var(--ease); }
+  .faqb__pm::after { transform: rotate(90deg); }
+  .faqb details[open] .faqb__pm::after { transform: rotate(0); }
+  .faqb details p { padding: 0 2rem 1.2rem 0; margin: 0; color: var(--muted); }
+</style>

@@ -27,6 +27,8 @@ export const PUT: APIRoute = async ({ request, url, locals, cookies }) => {
   const body = (await request.json().catch(() => null)) as { data?: Record<string, unknown>; create?: boolean } | null;
   const data = body?.data;
   if (!data || typeof data !== 'object' || Array.isArray(data)) return json(400, { error: 'Nothing to save' });
+  // Freshness date for search engines (sitemap lastmod, schema dateModified, "updated" label)
+  if (g.collection === 'properties') data.updatedAt = new Date().toISOString().slice(0, 10);
   const text = JSON.stringify(data);
   if (text.length > 200_000) return json(413, { error: 'Too much text in one item' });
 
@@ -48,6 +50,17 @@ export const PUT: APIRoute = async ({ request, url, locals, cookies }) => {
     ).bind(g.collection, g.slug, text),
     bump(db),
   ]);
+  // Tell Bing, Yandex and other IndexNow engines straight away that this page changed.
+  const key = env.INDEXNOW_KEY as string | undefined;
+  if (key && g.collection !== 'settings') {
+    const path = g.collection === 'properties' ? `/properties/${g.slug}` : `/locations/${g.slug}`;
+    const ping = fetch('https://api.indexnow.org/indexnow', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json; charset=utf-8' },
+      body: JSON.stringify({ host: url.hostname, key, keyLocation: `${url.origin}/${key}.txt`, urlList: [`${url.origin}${path}`, `${url.origin}/properties`] }),
+    }).catch(() => {});
+    locals.runtime.ctx?.waitUntil?.(ping);
+  }
   return json(200, { ok: true, slug: g.slug });
 };
 

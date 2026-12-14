@@ -9,6 +9,8 @@ import { getLocation } from '../../data/locations';
 import { SITE, waLink } from '../../data/site';
 import { inr, inrFull, priceLabel, sqft, categoryLabel } from '../../lib/format';
 import { breadcrumbs } from '../../lib/schema';
+import FaqBlock from '../../components/FaqBlock.astro';
+import { faqSchema, propertyAnswer, propertyFaqs, displayDate } from '../../lib/seo';
 
 // Rendered on request from the live data, so new listings work without a rebuild.
 const p = PROPERTIES.find((x) => x.slug === Astro.params.slug) as Property | undefined;
@@ -49,14 +51,21 @@ const listing = {
     ? { offers: { '@type': 'Offer', price: p.priceTotal, priceCurrency: 'INR', availability: p.availability === 'available' ? 'https://schema.org/InStock' : 'https://schema.org/SoldOut', seller: { '@id': new URL('/#org', Astro.site).href } } }
     : {}),
 };
+const answer = propertyAnswer(p, loc);
+const faqs = propertyFaqs(p, loc);
+const updated = p.updatedAt || p.listedAt;
+const seoTitle = `${p.title}${/sale/i.test(p.title) ? '' : ' for Sale'} | ${p.priceTotal ? inr(p.priceTotal) : p.pricePerCent ? `${inr(p.pricePerCent)}/cent` : 'Price on request'}`;
+(listing as Record<string, unknown>).dateModified = updated;
+(listing as Record<string, unknown>).mainEntityOfPage = url;
 const mapSrc = p.mapQuery ? `https://maps.google.com/maps?q=${encodeURIComponent(p.mapQuery)}&z=15&output=embed` : null;
 ---
 <Base
-  title={`${p.title} | ${p.priceConfirmed && p.priceTotal ? inr(p.priceTotal) : 'Price on request'} | V Hunt Properties`}
+  title={`${seoTitle} | V Hunt Properties`}
   description={desc}
   image={p.images[0]?.src}
   waText={waText}
-  schema={[listing, breadcrumbs(Astro.site, [{ label: 'Properties', href: '/properties' }, { label: catName, href: catHref }, { label: p.title, href: `/properties/${p.slug}` }])]}
+  imageAlt={p.images[0]?.alt}
+  schema={[listing, faqSchema(faqs), breadcrumbs(Astro.site, [{ label: 'Properties', href: '/properties' }, { label: catName, href: catHref }, { label: p.title, href: `/properties/${p.slug}` }])]}
 >
   <section class="pd-top">
     <div class="container">
@@ -125,6 +134,10 @@ const mapSrc = p.mapQuery ? `https://maps.google.com/maps?q=${encodeURIComponent
 
   <div class="container pd">
     <div class="pd__main">
+      <div class="answer" data-speakable>
+        <p><strong>In short:</strong> {answer}</p>
+        <p class="answer__meta">Updated <time datetime={updated}>{displayDate(updated)}</time> · Listed by {SITE.name}</p>
+      </div>
       <div class="stats">
         {stats.map((s) => (
           <div class="stat"><Icon name={s.icon as any} size={22} /><span>{s.label}</span><strong>{s.value}</strong>{s.sub && <small>{s.sub}</small>}</div>
@@ -180,6 +193,8 @@ const mapSrc = p.mapQuery ? `https://maps.google.com/maps?q=${encodeURIComponent
       )}
 
       {p.brochureUrl && <a class="btn btn--ghost" href={p.brochureUrl} download><Icon name="file" />Download brochure</a>}
+
+      <div class="blk"><FaqBlock faqs={faqs} title={`Questions about ${p.id}`} id="property-faq" /></div>
 
       <p class="disclaimer">Information is provided in good faith based on details shared by the owner and is subject to change, availability, verification and approvals. Buyers should independently verify all documents, measurements and approvals before purchase.</p>
     </div>
@@ -253,6 +268,9 @@ const mapSrc = p.mapQuery ? `https://maps.google.com/maps?q=${encodeURIComponent
 </script>
 
 <style>
+  .answer { margin-bottom: 1.75rem; padding: 1.25rem 1.4rem; border-left: 2px solid var(--gold); background: var(--gold-50); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+  .answer p { margin: 0; color: var(--ink); }
+  .answer__meta { margin-top: 0.5rem !important; font-size: 0.82rem; color: var(--muted) !important; }
   .pd-top { padding: 1.75rem 0 1.5rem; }
   .crumbs--dark a { color: var(--muted); }
   .crumbs--dark li + li::before { color: #c4cbd4; }

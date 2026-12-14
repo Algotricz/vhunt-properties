@@ -37,6 +37,24 @@ const values = [
 
   <section class="section section--white">
     <div class="container">
+      <div class="facts-box" id="at-a-glance">
+        <p class="eyebrow">At a glance</p>
+        <h2>{SITE.name} — key facts</h2>
+        <dl>
+          <div><dt>What we do</dt><dd>Sell residential land, plots and independent houses; arrange site visits for buyers; market properties for owners who want to sell.</dd></div>
+          <div><dt>Where</dt><dd>{SITE.areaServed.join(', ')}</dd></div>
+          <div><dt>Based in</dt><dd>{SITE.address}</dd></div>
+          <div><dt>Languages</dt><dd>Tamil, English, Malayalam</dd></div>
+          <div><dt>Contact</dt><dd><a href={`tel:${SITE.phone}`}>{SITE.phoneDisplay}</a> (call or WhatsApp) · {SITE.email}</dd></div>
+          <div><dt>Hours</dt><dd>{SITE.hours}</dd></div>
+          <div><dt>Tagline</dt><dd>{SITE.tagline}</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--white">
+    <div class="container">
       <div class="section-head"><p class="eyebrow">Our values</p><h2>What we stand for</h2></div>
       <div class="grid grid--3 vals">
         {values.map((v, i) => (
@@ -55,6 +73,13 @@ const values = [
   <CtaBand />
 </Base>
 <style>
+  .facts-box { padding: clamp(1.5rem, 4vw, 2.5rem); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--ivory); }
+  .facts-box h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); }
+  .facts-box dl { margin: 1.25rem 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+  .facts-box dl > div { padding: 0.9rem 0; border-top: 1px solid var(--line); display: grid; gap: 0.2rem; padding-right: 1.5rem; }
+  .facts-box dt { font: 700 0.7rem/1 var(--font-head); letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold-600); }
+  .facts-box dd { margin: 0; color: var(--ink); }
+  @media (max-width: 700px) { .facts-box dl { grid-template-columns: 1fr; } }
   .about { display: grid; grid-template-columns: 1.3fr 1fr; gap: 3rem; align-items: start; }
   .lede { font: 400 1.6rem/1.45 var(--font-display); color: var(--ink); letter-spacing: -0.01em; }
   .vm { display: grid; gap: 1rem; }

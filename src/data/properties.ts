@@ -36,6 +36,7 @@ export interface Property {
   featured: boolean;
   urgent?: boolean;
   listedAt: string; // ISO date
+  updatedAt?: string; // ISO date, set automatically when saved in /admin
 }
 
 /**
@@ -68,6 +69,7 @@ const build = (entries: [slug: string, d: PropertyFile][]): Property[] => entrie
     brochureUrl: d.brochureUrl || undefined,
     priceNote: d.priceNote || undefined,
     listedAt: String(d.listedAt).slice(0, 10),
+    updatedAt: d.updatedAt ? String(d.updatedAt).slice(0, 10) : undefined,
   }))
   .filter((p) => !(p as Property & { draft?: boolean }).draft);
 
