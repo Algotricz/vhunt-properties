@@ -8,10 +8,13 @@ pages_build_output_dir = "./dist"
 [[d1_databases]]
 binding = "DB"
 database_name = "vhunt"
-database_id = "REPLACE_WITH_D1_DATABASE_ID" # from: npx wrangler d1 create vhunt
+database_id = "0ef02119-aa43-4357-b200-08deafd3f0bc"
 migrations_dir = "migrations"
 
-# Photos and brochures uploaded in /admin
-[[r2_buckets]]
-binding = "MEDIA"
-bucket_name = "vhunt-media"
+# Photos and brochures uploaded in /admin.
+# Disabled until R2 is turned on in the Cloudflare dashboard (R2 Object Storage → enable, free tier)
+# and a bucket named vhunt-media exists. Then remove the leading "# " on the 3 lines below.
+# Without it the site works; only new photo uploads in /admin are unavailable.
+# [[r2_buckets]]
+# binding = "MEDIA"
+# bucket_name = "vhunt-media"

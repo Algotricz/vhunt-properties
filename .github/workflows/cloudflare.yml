@@ -10,9 +10,9 @@
 # Optional repository variable: SITE_URL (defaults to https://vhuntproperties.com)
 name: Deploy to Cloudflare
 
+# Cloudflare Pages now builds from GitHub directly (Git integration), so this workflow
+# only runs when started by hand from the Actions tab.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 concurrency:
