@@ -4,7 +4,8 @@
 # Needs these repository secrets (GitHub → Settings → Secrets and variables → Actions):
 #   CLOUDFLARE_API_TOKEN   token with: Account → D1 Edit, Workers R2 Storage Edit, Cloudflare Pages Edit
 #   CLOUDFLARE_ACCOUNT_ID  from the Cloudflare dashboard (right side of the account home page)
-#   ADMIN_PASSWORD         the password staff use at /admin
+#   ADMIN_PASSWORD         the password staff use at /admin (sign-in email: repository variable ADMIN_EMAIL,
+#                          default team@vhunt.com)
 #   SESSION_SECRET         any random text, at least 16 characters
 # Optional repository variable: SITE_URL (defaults to https://vhuntproperties.com)
 name: Deploy to Cloudflare
@@ -82,10 +83,12 @@ jobs:
         env:
           ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
           SESSION_SECRET: ${{ secrets.SESSION_SECRET }}
+          ADMIN_EMAIL: ${{ vars.ADMIN_EMAIL || 'team@vhunt.com' }}
         run: |
           npx wrangler pages project create "$PROJECT" --production-branch main 2>/dev/null || echo "Pages project already exists"
           printf '%s' "$ADMIN_PASSWORD" | npx wrangler pages secret put ADMIN_PASSWORD --project-name "$PROJECT"
           printf '%s' "$SESSION_SECRET" | npx wrangler pages secret put SESSION_SECRET --project-name "$PROJECT"
+          printf '%s' "$ADMIN_EMAIL" | npx wrangler pages secret put ADMIN_EMAIL --project-name "$PROJECT"
 
       - name: Build
         env:

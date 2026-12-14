@@ -399,6 +399,7 @@
 
   function renderLogin(message) {
     state.content = null;
+    const em = h('input', { type: 'email', id: 'em', autocomplete: 'username', required: true, value: localStorage.getItem('vh_admin_email') || '' });
     const pw = h('input', { type: 'password', id: 'pw', autocomplete: 'current-password', required: true });
     const err = h('div', { class: 'err', hidden: !message }, message || '');
     const btn = h('button', { class: 'btn btn--primary', type: 'submit' }, 'Sign in');
@@ -406,16 +407,18 @@
       e.preventDefault();
       btn.disabled = true; btn.textContent = 'Signing in…'; err.hidden = true;
       try {
-        await api('/api/admin/session', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ password: pw.value }) });
+        await api('/api/admin/session', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: em.value, password: pw.value }) });
+        try { localStorage.setItem('vh_admin_email', em.value.trim()); } catch {}
         await load();
         route();
       } catch (ex) { err.textContent = ex.message; err.hidden = false; btn.disabled = false; btn.textContent = 'Sign in'; pw.select(); }
     } },
       h('img', { src: '/brand/logo.webp', alt: 'V Hunt Properties' }),
       h('h1', null, 'Admin sign in'),
+      h('div', { class: 'field' }, h('label', { for: 'em' }, 'Email'), em),
       h('div', { class: 'field' }, h('label', { for: 'pw' }, 'Password'), pw), err, btn);
     app.replaceChildren(h('div', { class: 'login' }, form));
-    pw.focus();
+    (em.value ? pw : em).focus();
   }
 
   async function load() {

@@ -3,7 +3,7 @@
 **Find • Buy • Grow.** A fast, SEO-first real estate site for V Hunt Properties (Kanyakumari district). It covers Phase 1 of the requirements doc, plus the land calculator, location pages and blog from Phase 3.
 
 - **Stack:** [Astro 5](https://astro.build) static site (zero-JS by default), vanilla CSS design tokens, self-hosted Fraunces + Manrope + Inter, and one serverless lead function.
-- **Admin panel:** [Sveltia CMS](https://sveltiacms.app) at `/admin`. Properties, photos, locations, articles and contact details are managed there. Admins sign in with email + password (see `docs/admin-panel.md`).
+- **Admin panel:** built in, at `/admin`. Properties, photos, locations and contact details are stored in **Cloudflare D1 + R2** (free tier) and go live within seconds of saving, with no rebuild. Staff sign in with a password (see `docs/admin-panel.md`).
 - **Hosting:** Vercel **or** Cloudflare Pages. The same repo deploys to either.
 - **Pages:** 24 pre-rendered pages, `sitemap-index.xml`, `robots.txt`, JSON-LD (RealEstateAgent, RealEstateListing, BreadcrumbList, FAQPage, Article, ItemList).
 

@@ -1,6 +1,6 @@
 /**
- * Admin sign-in for /admin. One shared password (ADMIN_PASSWORD) and a signed,
- * HttpOnly session cookie (SESSION_SECRET). Both are Cloudflare secrets.
+ * Admin sign-in for /admin. Email (ADMIN_EMAIL) + one shared password (ADMIN_PASSWORD) and a
+ * signed, HttpOnly session cookie (SESSION_SECRET). All three are Cloudflare settings.
  */
 export const COOKIE = 'vh_admin';
 const DAYS = 30;
@@ -23,12 +23,19 @@ async function sameText(a: string, b: string) {
   return diff === 0;
 }
 
-export type AdminEnv = { ADMIN_PASSWORD?: string; SESSION_SECRET?: string; DB?: D1Database; MEDIA?: R2Bucket };
+export type AdminEnv = { ADMIN_EMAIL?: string; ADMIN_PASSWORD?: string; SESSION_SECRET?: string; DB?: D1Database; MEDIA?: R2Bucket };
 
 export const configured = (env: AdminEnv) => Boolean(env.ADMIN_PASSWORD && env.SESSION_SECRET && env.SESSION_SECRET.length >= 16);
 
-export async function checkPassword(env: AdminEnv, password: string) {
-  return configured(env) && (await sameText(password, env.ADMIN_PASSWORD!));
+// Checks email (when ADMIN_EMAIL is set) and password. Both are always compared, so timing reveals nothing.
+export async function checkLogin(env: AdminEnv, email: string, password: string) {
+  if (!configured(env)) return false;
+  const wantEmail = (env.ADMIN_EMAIL || '').trim().toLowerCase();
+  const [emailOk, passOk] = await Promise.all([
+    sameText(email.trim().toLowerCase(), wantEmail || email.trim().toLowerCase()),
+    sameText(password, env.ADMIN_PASSWORD!),
+  ]);
+  return emailOk && passOk;
 }
 
 export async function createSession(env: AdminEnv) {

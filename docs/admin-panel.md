@@ -1,6 +1,11 @@
 # Admin panel (/admin)
 
-The site uses **Sveltia CMS**, a free, Git-based admin, with an email + password sign-in. There is no database: every save becomes a commit in `Algotricz/vhunt-properties`, and Vercel / Cloudflare rebuilds the site in about a minute.
+The admin panel is built into the site and runs on Cloudflare's free tier:
+
+- **Cloudflare D1** (database) stores properties, locations and site settings.
+- **Cloudflare R2** (file storage) stores uploaded photos and brochures, served at `/media/...`.
+- Pages are rendered by Cloudflare when someone visits, so **a save is live within a few seconds**. There's no GitHub commit and no rebuild.
+- Staff sign in with **one password**, so nobody needs a GitHub account.
 
 Open it at **https://<your-domain>/admin**.
 
@@ -26,7 +31,7 @@ Photos are converted to **WebP and resized to a maximum of 2000 px in the browse
 | --- | --- |
 | `CLOUDFLARE_API_TOKEN` | Cloudflare → My Profile → API Tokens → Create Token → Custom token with Account permissions **D1: Edit**, **Workers R2 Storage: Edit**, **Cloudflare Pages: Edit** |
 | `CLOUDFLARE_ACCOUNT_ID` | Shown on the Cloudflare account home page (or in the dashboard URL) |
-| `ADMIN_PASSWORD` | The password staff use at `/admin` |
+| `ADMIN_PASSWORD` | The password staff use at `/admin`. The sign-in email is `team@vhunt.com` (change it with a repository **variable** `ADMIN_EMAIL`). |
 | `SESSION_SECRET` | Any random text, at least 16 characters |
 
 If the R2 step fails, open **R2 Object Storage** in the Cloudflare dashboard once and turn it on. It may ask for a card, but the free tier costs nothing. Then re-run the workflow. The site appears at `https://vhunt-properties.pages.dev`. Add your domain under the Pages project → Custom domains. Lead and tracking variables (`RESEND_API_KEY` and others from `.env.example`) go in the Pages project → Settings → Variables and secrets.
@@ -35,36 +40,42 @@ If the R2 step fails, open **R2 Object Storage** in the Cloudflare dashboard onc
 
 You need a Cloudflare account and Node 18.20+. Run these from the repo folder.
 
-## Signing in (email + password)
+1. **Log in:** `npx wrangler login`
+2. **Create the database:** `npx wrangler d1 create vhunt`. Copy the `database_id` it prints into `wrangler.toml` (replace `REPLACE_WITH_D1_DATABASE_ID`) and commit.
+3. **Create the photo bucket:** `npx wrangler r2 bucket create vhunt-media`. Cloudflare may ask you to enable R2 and add a card first. The free tier (10 GB storage, no download fees) costs nothing.
+4. **Create the tables:** `npm run db:migrate`
+5. **Copy the current content into the database:** `npm run db:seed`. This copies `src/content/{properties,locations,settings}` into D1. It's safe to run again: it never overwrites anything saved in the admin.
+6. **Create the Pages project:** Cloudflare dashboard → Workers & Pages → Create → Pages → connect `Algotricz/vhunt-properties`. Framework preset: Astro, build command `npm run build`, output folder `dist`. The D1 and R2 bindings come from `wrangler.toml`.
+7. **Add the variables** in the Pages project → Settings → Variables and secrets (Production):
+   - `ADMIN_EMAIL`: the sign-in email, e.g. `team@vhunt.com`.
+   - `ADMIN_PASSWORD`: the password staff will use. Make it long.
+   - `SESSION_SECRET`: a random string of at least 16 characters, e.g. the output of `openssl rand -hex 32`.
+   - `SITE_URL` and the lead / tracking variables from `.env.example`.
+8. Deploy, then open `/admin` and sign in.
 
-Admins sign in at `/admin` → **Sign in with email & password**. A small popup asks for the email and password; GitHub accounts are not needed.
+To change the password later, update `ADMIN_PASSWORD`. To sign everyone out, change `SESSION_SECRET`.
 
-How it works: `/api/cms-auth` (`server/cms-auth-core.js`) checks the email and password, then hands the admin panel a GitHub token that is stored only in the hosting environment. The password is **never stored**. Only a salted PBKDF2 hash is kept, in an environment variable.
+### Free-tier limits (plenty for this site)
 
-### One-time setup (developer)
-1. **Create the GitHub token.** Go to GitHub → Settings → Developer settings → Fine-grained tokens → *Generate new token*. Use these settings:
-   - Resource owner: **Algotricz**. Repository access: **Only select repositories** → `vhunt-properties`.
-   - Permissions: **Contents → Read and write** (Metadata read-only is added automatically).
-   - Expiry: up to 1 year. Set a reminder to rotate it.
-2. **Add environment variables** in Vercel (Project → Settings → Environment Variables) or Cloudflare Pages:
+| Service | Free allowance |
+| --- | --- |
+| Pages / Workers | 100,000 requests a day (page views and photo views; static files like CSS are free and unlimited) |
+| D1 | 5 GB storage, 5 million rows read a day. Each page view reads one row unless something changed. |
+| R2 | 10 GB storage, 10 million reads a month, free downloads |
 
-   | Variable | Value |
-   | --- | --- |
-   | `ADMIN_EMAIL` | `team@vhunt.com` |
-   | `ADMIN_PASSWORD_HASH` | output of `node scripts/hash-password.mjs 'the-password'` |
-   | `CMS_GITHUB_TOKEN` | the token from step 1 |
-   | `SITE_URL` | the live address, e.g. `https://vhuntproperties.com` |
+If photo traffic ever gets close to the daily request limit, connect a custom domain to the R2 bucket (e.g. `media.vhuntproperties.com`) so photos skip the Worker.
 
-3. **Redeploy.** `SITE_URL` is built into `/admin/config.yml` as the sign-in address, so the popup must open on a domain that is already live. On Vercel, if `SITE_URL` is empty, the project's production `*.vercel.app` address is used.
+## Running it on your computer
 
-**To change the password:** run `node scripts/hash-password.mjs 'new-password'`, replace `ADMIN_PASSWORD_HASH` and redeploy. Never commit the password or the hash to the repo.
+```bash
+npm install
+cp .env.example .dev.vars      # then set ADMIN_PASSWORD and SESSION_SECRET in .dev.vars
+npm run db:migrate:local
+npm run db:seed:local
+npm run preview                # builds and serves on http://localhost:8788 with a local D1 + R2
+```
 
-Developers can still sign in with a personal GitHub token at `/admin?dev`.
-
-Security notes:
-- The login page throttles repeated wrong attempts per IP (8 per 15 minutes) and adds a delay to every failure.
-- It only accepts form posts from its own domain, and it hands the token only to the site's own origin (plus `ALLOWED_ORIGINS`).
-- Anyone with the password can edit the site, so share it only with trusted staff and change it when someone leaves.
+`npm run dev` also works (http://localhost:4321) and uses the same local database.
 
 ## Adding a property: checklist for the admin
 
