@@ -23,6 +23,21 @@ Photos are converted to **WebP and resized to a maximum of 2000 px in the browse
 
 ## One-time setup (Cloudflare, free)
 
+### Easiest: let GitHub Actions do it
+
+`.github/workflows/cloudflare.yml` creates the D1 database, the R2 bucket and the Pages project, copies the content in, sets the admin secrets, and deploys. It runs on every push to `main`, and you can start it by hand from the Actions tab. You only add four repository secrets (GitHub → Settings → Secrets and variables → Actions):
+
+| Secret | Value |
+| --- | --- |
+| `CLOUDFLARE_API_TOKEN` | Cloudflare → My Profile → API Tokens → Create Token → Custom token with Account permissions **D1: Edit**, **Workers R2 Storage: Edit**, **Cloudflare Pages: Edit** |
+| `CLOUDFLARE_ACCOUNT_ID` | Shown on the Cloudflare account home page (or in the dashboard URL) |
+| `ADMIN_PASSWORD` | The password staff use at `/admin` |
+| `SESSION_SECRET` | Any random text, at least 16 characters |
+
+If the R2 step fails, open **R2 Object Storage** in the Cloudflare dashboard once and turn it on. It may ask for a card, but the free tier costs nothing. Then re-run the workflow. The site appears at `https://vhunt-properties.pages.dev`. Add your domain under the Pages project → Custom domains. Lead and tracking variables (`RESEND_API_KEY` and others from `.env.example`) go in the Pages project → Settings → Variables and secrets.
+
+### Manual setup
+
 You need a Cloudflare account and Node 18.20+. Run these from the repo folder.
 
 1. **Log in:** `npx wrangler login`
