@@ -3,4 +3,4 @@ Allow: /
 Disallow: /thank-you
 Disallow: /admin
 
-Sitemap: https://vhuntproperties.com/sitemap-index.xml
+Sitemap: https://vhunt-properties.pages.dev/sitemap-index.xml

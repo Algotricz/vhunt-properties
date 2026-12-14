@@ -4,6 +4,12 @@ compatibility_date = "2025-09-01"
 compatibility_flags = ["nodejs_compat"]
 pages_build_output_dir = "./dist"
 
+# Plain settings (this file is the source of truth for Pages, so they live here, not in the dashboard).
+# Passwords and keys (ADMIN_PASSWORD, SESSION_SECRET, RESEND_API_KEY…) go in the dashboard as Secrets.
+[vars]
+SITE_URL = "https://vhunt-properties.pages.dev"
+ADMIN_EMAIL = "team@vhunt.com"
+
 # Property, location and settings data edited in /admin
 [[d1_databases]]
 binding = "DB"
