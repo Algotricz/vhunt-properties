@@ -1,22 +1,76 @@
 ---
+/**
+ * Property image inside the V Hunt photo frame.
+ * Any upload (phone photo, drone shot, social-media poster, any shape) is shown in full
+ * over a blurred, navy-toned copy of itself, with a gold hairline frame, a soft bottom
+ * vignette and a small V Hunt mark — so every listing looks consistent with the brand.
+ */
 import Icon from './Icon.astro';
 import type { Property } from '../data/properties';
-interface Props { property: Property; eager?: boolean; index?: number; class?: string; sizes?: string }
-const { property: p, eager = false, index = 0, class: cls } = Astro.props;
+interface Props {
+  property: Property;
+  eager?: boolean;
+  index?: number;
+  class?: string;
+  /** card (default) | hero | thumb (no mark) | plain (no frame, e.g. full-screen viewer) */
+  variant?: 'card' | 'hero' | 'thumb' | 'plain';
+}
+const { property: p, eager = false, index = 0, class: cls, variant = 'card' } = Astro.props;
 const img = p.images[index];
-// Deterministic offset so placeholders don't all look identical
 const seed = [...p.id].reduce((a, c) => a + c.charCodeAt(0), 0);
+const loading = eager ? 'eager' : 'lazy';
 ---
 {img ? (
-  <img class:list={['pm', cls]} src={img.src} alt={img.alt || p.title} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : 'auto'} decoding="async" width="1600" height="1067" />
+  variant === 'plain' ? (
+    <img class:list={['pm', cls]} src={img.src} alt={img.alt || p.title} loading={loading} decoding="async" width="1600" height="1067" />
+  ) : (
+    <div class:list={['pf', `pf--${variant}`, cls]}>
+      <img class="pf__bg" src={img.src} alt="" aria-hidden="true" loading={loading} decoding="async" />
+      <img class="pm pf__img" src={img.src} alt={img.alt || p.title} loading={loading} fetchpriority={eager ? 'high' : 'auto'} decoding="async" width="1600" height="1067" />
+      <span class="pf__frame" aria-hidden="true"></span>
+      {variant !== 'thumb' && (
+        <span class="pf__mark" aria-hidden="true"><img src="/favicon-32.png" alt="" width="16" height="16" />V Hunt</span>
+      )}
+    </div>
+  )
 ) : (
-  <div class:list={['pm pm--ph', cls]} style={`--x:${15 + (seed % 70)}%;--y:${(seed * 7) % 90}%`} role="img" aria-label={`${p.title} — photos coming soon`}>
+  <div class:list={['pm pm--ph', `pf--${variant}`, cls]} style={`--x:${15 + (seed % 70)}%;--y:${(seed * 7) % 90}%`} role="img" aria-label={`${p.title} — photos coming soon`}>
     <div class="pm__icon"><Icon name={p.category === 'house' ? 'home' : 'land'} size={26} /></div>
     <span class="pm__note">Site photos coming soon</span>
+    {variant !== 'plain' && <span class="pf__frame pf__frame--light" aria-hidden="true"></span>}
   </div>
 )}
 <style>
-  .pm { width: 100%; height: 100%; object-fit: cover; background: var(--sand); }
+  /* ---------- Framed photo ---------- */
+  .pf { position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--navy-900); isolation: isolate; }
+  .pf__bg {
+    position: absolute; inset: -12%; width: 124%; height: 124%; object-fit: cover; z-index: -2;
+    filter: blur(26px) saturate(1.15) brightness(0.7);
+  }
+  .pf::before { /* navy tint over the blurred backdrop */
+    content: ''; position: absolute; inset: 0; z-index: -1;
+    background: radial-gradient(120% 90% at 50% 45%, rgba(8, 38, 69, 0.15), rgba(5, 26, 49, 0.55));
+  }
+  .pf .pf__img { position: relative; display: block; width: 100%; height: 100%; object-fit: contain; filter: saturate(1.05) contrast(1.03); transition: transform 1.2s var(--ease); }
+  .pf__frame {
+    position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(to top, rgba(5, 26, 49, 0.5), rgba(5, 26, 49, 0) 38%), linear-gradient(to bottom, rgba(5, 26, 49, 0.18), rgba(5, 26, 49, 0) 22%);
+  }
+  .pf__frame::after { /* gold hairline inner frame */
+    content: ''; position: absolute; inset: 10px; border: 1px solid rgba(212, 175, 55, 0.6); border-radius: calc(var(--radius) - 8px);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  }
+  .pf__mark {
+    position: absolute; left: 20px; bottom: 18px; display: inline-flex; align-items: center; gap: 0.4rem;
+    font: 700 0.62rem/1 var(--font-head); letter-spacing: 0.22em; text-transform: uppercase; color: rgba(255, 255, 255, 0.85);
+  }
+  .pf__mark img { width: 16px; height: 16px; border-radius: 4px; }
+  .pf--thumb .pf__frame::after { inset: 6px; border-radius: calc(var(--radius) - 10px); }
+  .pf--hero .pf__frame::after { inset: 14px; border-radius: calc(var(--radius-lg) - 12px); }
+  .pf--hero .pf__mark { display: none; }
+
+  /* ---------- No photo yet ---------- */
+  .pm { width: 100%; height: 100%; object-fit: cover; }
   .pm--ph {
     position: relative; display: grid; place-items: center; align-content: center; gap: 0.8rem;
     background: radial-gradient(90% 80% at var(--x) var(--y), #fbf7ea, transparent 70%), linear-gradient(160deg, #f6f3ea, #ece8dc);
@@ -25,4 +79,6 @@ const seed = [...p.id].reduce((a, c) => a + c.charCodeAt(0), 0);
   .pm--ph::before { content: ''; position: absolute; inset: -25%; background: url('/pattern-light.svg') var(--x) var(--y) / 120% no-repeat; opacity: 1.6; }
   .pm__icon { position: relative; width: 62px; height: 62px; display: grid; place-items: center; border: 1px solid rgba(168, 132, 31, 0.45); border-radius: 50%; background: rgba(255, 255, 255, 0.75); color: var(--gold-600); }
   .pm__note { position: relative; font: 650 0.68rem/1 var(--font-head); letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+  .pf__frame--light { background: none; }
+  .pf__frame--light::after { border-color: rgba(168, 132, 31, 0.35); box-shadow: none; }
 </style>

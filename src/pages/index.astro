@@ -13,7 +13,10 @@ import { SITE, waLink } from '../data/site';
 import { inr, priceLabel } from '../lib/format';
 
 const featured = sortLatest(PROPERTIES.filter((p) => p.featured));
-const spotlight = PROPERTIES.find((p) => p.urgent) ?? featured[0];
+// Hero showcase: available listings, ones with photos and priority sales first
+const slides = sortLatest(PROPERTIES.filter((p) => p.availability !== 'sold'))
+  .sort((a, b) => Number(b.images.length > 0) - Number(a.images.length > 0) || Number(!!b.urgent) - Number(!!a.urgent))
+  .slice(0, 5);
 const posts = (await getCollection('blog', (p) => !p.data.draft)).sort((a, b) => +b.data.pubDate - +a.data.pubDate).slice(0, 3);
 const count = (c: string) => PROPERTIES.filter((p) => p.category === c).length;
 
@@ -43,8 +46,8 @@ const websiteSchema = {
     <div class="container hero__grid">
       <div class="hero__copy">
         <p class="eyebrow">Real estate · Kanyakumari district</p>
-        <h1>Land &amp; homes in Kanyakumari, <em>found with clarity.</em></h1>
-        <p class="hero__lead">Residential plots, land and independent houses across Nagercoil, Palugal, Kiliyoor and the Kerala border — with confirmed details, honest pricing and personal help from first call to site visit.</p>
+        <h1>Find land &amp; homes in Kanyakumari <em>with complete clarity.</em></h1>
+        <p class="hero__lead">Verified plots, land and independent houses across Nagercoil, Palugal, Kiliyoor and the Kerala border — honest pricing per cent, real photos and personal help from your first call to the site visit.</p>
 
         <form class="search" action="/properties" method="get" data-search>
           <div class="search__f">
@@ -75,42 +78,55 @@ const websiteSchema = {
           <button class="btn" type="submit" aria-label="Search properties"><Icon name="search" /><span>Search</span></button>
         </form>
 
+        <nav class="hero__popular" aria-label="Popular searches">
+          <span>Popular:</span>
+          {LOCATIONS.slice(0, 3).map((l) => <a href={`/locations/${l.slug}`}>{l.name}</a>)}
+          <a href="/properties/houses">Houses</a>
+          <a href="/sell-property" class="is-sell">Sell your land →</a>
+        </nav>
+
         <ul class="hero__trust">
-          <li><Icon name="shield" size={17} />Confirmed details only</li>
-          <li><Icon name="calendar" size={17} />Guided site visits</li>
-          <li><Icon name="chat" size={17} />Tamil · English · Malayalam</li>
+          <li><strong>{PROPERTIES.filter((p) => p.availability === 'available').length}</strong><span>Verified listings</span></li>
+          <li><strong>{LOCATIONS.length}</strong><span>Localities</span></li>
+          <li><strong>3</strong><span>Languages</span></li>
         </ul>
       </div>
 
-      <div class="hero__visual">
-        <div class="hero__frame">
-          {SITE.heroImage ? (
-            <img src={SITE.heroImage} alt={SITE.heroImageAlt || 'Property in Kanyakumari'} width="1200" height="1400" fetchpriority="high" decoding="async" />
-          ) : (
-            <img src="/hero-art.svg" alt="" width="600" height="700" fetchpriority="high" />
-          )}
+      <div class="show" data-show>
+        <div class="show__backdrop" aria-hidden="true">
+          {SITE.heroImage ? <img src={SITE.heroImage} alt="" width="1200" height="1400" decoding="async" /> : <img src="/hero-art.svg" alt="" width="600" height="700" />}
         </div>
-        <a class="spot" href={`/properties/${spotlight.slug}`} aria-label={`Featured: ${spotlight.title}`}>
-          <div class="spot__media"><PropertyMedia property={spotlight} /></div>
-          <div class="spot__body">
-            <span class="spot__tag">{spotlight.urgent ? 'Priority sale' : 'Featured'} · {spotlight.id}</span>
-            <strong>{spotlight.title}</strong>
-            <span class="spot__price">{priceLabel(spotlight)}{spotlight.pricePerCent && <small> · {inr(spotlight.pricePerCent)}/cent</small>}</span>
+        <div class="show__chip"><span class="dot"></span>Live listings</div>
+        <div class="show__stack" aria-roledescription="carousel" aria-label="Featured properties">
+          {slides.map((p, i) => (
+            <a
+              class:list={['show__card', i === 0 ? 'is-0' : i === 1 ? 'is-1' : i === 2 ? 'is-2' : 'is-x']}
+              href={`/properties/${p.slug}`}
+              aria-label={`${p.title}, ${priceLabel(p)}`}
+              tabindex={i === 0 ? 0 : -1}
+              data-slide={i}
+            >
+              <PropertyMedia property={p} variant="hero" eager={i === 0} />
+              <div class="show__cap">
+                <span class="show__tag">{p.urgent ? 'Priority sale' : 'Featured'} · {p.id}</span>
+                <strong>{p.title}</strong>
+                <span class="show__row">
+                  <span class="show__price">{priceLabel(p)}{p.pricePerCent && p.priceTotal && <small> · {inr(p.pricePerCent)}/cent</small>}</span>
+                  <span class="show__go"><Icon name="arrow" size={18} /></span>
+                </span>
+              </div>
+            </a>
+          ))}
+        </div>
+        {slides.length > 1 && (
+          <div class="show__nav">
+            <button type="button" class="show__btn show__btn--prev" data-prev aria-label="Previous property"><Icon name="arrow" size={18} /></button>
+            <span class="show__count"><b data-cur>01</b> / {String(slides.length).padStart(2, '0')}</span>
+            <span class="show__bar"><span data-bar></span></span>
+            <button type="button" class="show__btn" data-next aria-label="Next property"><Icon name="arrow" size={18} /></button>
           </div>
-          <Icon name="arrow" size={18} />
-        </a>
-        <div class="hero__chip"><span class="dot"></span>{PROPERTIES.filter((p) => p.availability === 'available').length} properties available now</div>
+        )}
       </div>
-    </div>
-  </section>
-
-  <!-- STATS -->
-  <section class="stats" aria-label="At a glance">
-    <div class="container stats__row">
-      <div><strong>{PROPERTIES.length}</strong><span>Verified listings</span></div>
-      <div><strong>{LOCATIONS.length}</strong><span>Localities covered</span></div>
-      <div><strong>435.6</strong><span>Sq. ft. in one cent</span></div>
-      <div><strong>3</strong><span>Languages we speak</span></div>
     </div>
   </section>
 
@@ -335,45 +351,75 @@ const websiteSchema = {
 
 <style>
   /* HERO */
-  .hero { position: relative; padding: clamp(2.5rem, 6vw, 5rem) 0 clamp(3rem, 6vw, 5rem); overflow: hidden; }
-  .hero::before { content: ''; position: absolute; inset: 0; z-index: -1; background: url('/pattern-light.svg') left -300px top -260px / 980px no-repeat; }
-  .hero__grid { display: grid; grid-template-columns: 1.08fr 0.92fr; gap: clamp(2.5rem, 6vw, 5.5rem); align-items: center; }
-  .hero h1 { font-size: clamp(2.6rem, 5.8vw, 4.75rem); margin-bottom: 1.5rem; }
+  .hero { position: relative; padding: clamp(2.5rem, 5vw, 4.5rem) 0 clamp(3rem, 6vw, 5rem); overflow: hidden; isolation: isolate; }
+  .hero::before { content: ''; position: absolute; inset: 0; z-index: -1; background: radial-gradient(50% 60% at 85% 35%, rgba(212, 175, 55, 0.12), transparent 70%), url('/pattern-light.svg') left -320px top -280px / 1000px no-repeat; }
+  .hero__grid { display: grid; grid-template-columns: 1.02fr 0.98fr; gap: clamp(2.5rem, 5vw, 5rem); align-items: center; }
+  .hero h1 { font-size: clamp(2.4rem, 4.3vw, 3.75rem); margin-bottom: 1.4rem; }
   .hero h1 em { display: block; }
-  .hero__lead { font-size: clamp(1.04rem, 1.5vw, 1.15rem); max-width: 560px; margin-bottom: 2.25rem; color: var(--muted); }
+  .hero__lead { font-size: clamp(1.02rem, 1.4vw, 1.12rem); max-width: 540px; margin-bottom: 2rem; color: var(--muted); }
 
-  .search { display: grid; grid-template-columns: repeat(3, 1fr) auto; align-items: center; background: var(--white); border: 1px solid var(--line); border-radius: 999px; padding: 0.45rem 0.45rem 0.45rem 0.6rem; box-shadow: 0 24px 50px -30px rgba(8, 38, 69, 0.35); max-width: 640px; }
+  .search { display: grid; grid-template-columns: repeat(3, 1fr) auto; align-items: center; background: var(--white); border: 1px solid var(--line); border-radius: 999px; padding: 0.45rem 0.45rem 0.45rem 0.6rem; box-shadow: 0 24px 50px -30px rgba(8, 38, 69, 0.35); max-width: 620px; }
   .search__f { display: grid; padding: 0.35rem 1.1rem; border-right: 1px solid var(--line); }
   .search__f:nth-child(3) { border-right: 0; }
   .search label { font: 700 0.64rem/1 var(--font-head); text-transform: uppercase; letter-spacing: 0.16em; color: var(--gold-600); margin-bottom: 0.4rem; }
   .search select { border: 0; background: transparent; font: 600 0.95rem/1.3 var(--font-head); color: var(--ink); padding: 0; appearance: none; cursor: pointer; min-height: 24px; }
   .search select:focus { outline: none; }
   .search .btn { min-height: 54px; padding-inline: 1.4rem; }
-  .hero__trust { list-style: none; padding: 0; margin: 1.75rem 0 0; display: flex; flex-wrap: wrap; gap: 0.6rem 1.6rem; font-size: 0.88rem; color: var(--muted); }
-  .hero__trust li { display: inline-flex; align-items: center; gap: 0.45rem; }
-  .hero__trust :global(svg) { color: var(--gold-600); }
 
-  .hero__visual { position: relative; padding: 0 0 2.5rem 2.5rem; }
-  .hero__frame { position: relative; aspect-ratio: 6 / 7; border-radius: 240px 240px var(--radius-lg) var(--radius-lg); overflow: hidden; background: var(--ivory); box-shadow: var(--shadow-lg); }
-  .hero__frame img { width: 100%; height: 100%; object-fit: cover; }
-  .spot { position: absolute; left: 0; bottom: 0; z-index: 2; display: grid; grid-template-columns: 74px 1fr auto; gap: 0.95rem; align-items: center; width: min(390px, 92%); padding: 0.7rem 1.1rem 0.7rem 0.7rem; background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(10px); border: 1px solid var(--line); border-radius: 20px; text-decoration: none; color: var(--ink); box-shadow: var(--shadow); transition: transform 0.4s var(--ease); }
-  .spot:hover { transform: translateY(-3px); }
-  .spot__media { width: 74px; height: 74px; border-radius: 14px; overflow: hidden; }
-  .spot__media :global(.pm__note) { display: none; }
-  .spot__media :global(.pm__icon) { width: 40px; height: 40px; }
-  .spot__body { display: grid; gap: 0.2rem; min-width: 0; }
-  .spot__tag { font: 700 0.62rem/1 var(--font-head); letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold-600); }
-  .spot strong { font: 650 0.95rem/1.3 var(--font-head); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .spot__price { font: 700 0.95rem/1.2 var(--font-head); color: var(--navy); }
-  .spot__price small { font-weight: 500; color: var(--muted); }
-  .spot > :global(svg) { color: var(--navy); }
-  .hero__chip { position: absolute; top: 1.5rem; right: -0.5rem; z-index: 2; display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.6rem 0.95rem; background: var(--white); border: 1px solid var(--line); border-radius: 999px; font: 650 0.8rem/1 var(--font-head); color: var(--ink); box-shadow: var(--shadow); }
-  .hero__chip .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success); box-shadow: 0 0 0 4px rgba(21, 128, 61, 0.15); }
+  .hero__popular { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; margin-top: 1.1rem; font-size: 0.85rem; }
+  .hero__popular > span { color: var(--muted); margin-right: 0.2rem; }
+  .hero__popular a { padding: 0.38rem 0.8rem; border: 1px solid var(--line); border-radius: 999px; color: var(--navy); text-decoration: none; font-weight: 550; background: rgba(255, 255, 255, 0.7); transition: border-color 0.25s, background 0.25s; }
+  .hero__popular a:hover { border-color: var(--navy); background: #fff; }
+  .hero__popular a.is-sell { border-color: rgba(168, 132, 31, 0.45); color: var(--gold-600); }
+
+  .hero__trust { list-style: none; padding: 0; margin: 2.25rem 0 0; display: flex; gap: 2.25rem; }
+  .hero__trust li { display: grid; gap: 0.15rem; padding-left: 1rem; border-left: 1px solid var(--border); }
+  .hero__trust li:first-child { padding-left: 0; border-left: 0; }
+  .hero__trust strong { font: 400 2rem/1 var(--font-display); color: var(--navy); }
+  .hero__trust span { font: 600 0.68rem/1.3 var(--font-head); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+
+  /* Showcase */
+  .show { position: relative; padding: 2.5rem 0 0 0; }
+  .show__backdrop { position: absolute; top: 0; right: -4%; width: 78%; height: 86%; border-radius: 260px 260px var(--radius-lg) var(--radius-lg); overflow: hidden; background: var(--ivory); opacity: 0.95; }
+  .show__backdrop img { width: 100%; height: 100%; object-fit: cover; }
+  .show__chip { position: absolute; top: 0.5rem; left: 0; z-index: 5; display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.55rem 0.95rem; background: var(--white); border: 1px solid var(--line); border-radius: 999px; font: 650 0.78rem/1 var(--font-head); color: var(--ink); box-shadow: var(--shadow); }
+  .show__chip .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success); box-shadow: 0 0 0 4px rgba(21, 128, 61, 0.15); animation: pulse 2.2s infinite; }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 7px rgba(21, 128, 61, 0.05); } }
+  .show__stack { position: relative; aspect-ratio: 5 / 4.4; margin-right: 8%; }
+  .show__card {
+    position: absolute; inset: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; border-radius: var(--radius-lg); overflow: hidden; text-decoration: none; color: #fff; background: var(--navy-900);
+    box-shadow: 0 40px 70px -35px rgba(5, 26, 49, 0.65); transform-origin: 70% 100%;
+    transition: transform 0.9s var(--ease), opacity 0.7s var(--ease), filter 0.7s var(--ease);
+  }
+  .show__card :global(.pf), .show__card :global(.pm--ph) { border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
+  .show__card.is-0 { z-index: 3; transform: none; }
+  .show__card.is-1 { z-index: 2; transform: translate(7%, -6%) scale(0.9) rotate(3deg); filter: brightness(0.92); }
+  .show__card.is-2 { z-index: 1; transform: translate(13%, -11%) scale(0.8) rotate(6deg); opacity: 0.7; filter: brightness(0.85); }
+  .show__card.is-x { z-index: 0; transform: translate(16%, -14%) scale(0.72) rotate(8deg); opacity: 0; pointer-events: none; }
+  .show__card.is-out { z-index: 4; transform: translate(-18%, 8%) rotate(-6deg) scale(0.96); opacity: 0; pointer-events: none; }
+  .show__card:not(.is-0) .show__cap { opacity: 0; }
+  .show__cap { position: relative; display: grid; gap: 0.3rem; padding: 1.15rem 1.5rem 1.3rem; background: var(--navy-900); border-top: 1px solid rgba(212, 175, 55, 0.35); transition: opacity 0.5s var(--ease); }
+  .show__tag { font: 700 0.64rem/1 var(--font-head); letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold); }
+  .show__cap strong { font: 450 clamp(1.25rem, 2vw, 1.6rem)/1.2 var(--font-display); letter-spacing: -0.015em; color: #fff; }
+  .show__row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 0.3rem; }
+  .show__price { font: 700 1.15rem/1 var(--font-head); color: #fff; }
+  .show__price small { font-weight: 500; color: #c9d4e2; }
+  .show__go { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: var(--gold); color: var(--navy-900); transition: transform 0.35s var(--ease); }
+  .show__card:hover .show__go { transform: translateX(3px); }
+  .show__card:hover :global(.pf__img) { transform: scale(1.03); }
+  .show__nav { display: flex; align-items: center; gap: 1rem; margin-top: 1.5rem; margin-right: 8%; }
+  .show__btn { width: 46px; height: 46px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--border); background: var(--white); color: var(--navy); cursor: pointer; transition: all 0.25s; }
+  .show__btn:hover { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .show__btn--prev :global(svg) { transform: rotate(180deg); }
+  .show__count { font: 600 0.85rem/1 var(--font-head); color: var(--muted); }
+  .show__count b { color: var(--navy); }
+  .show__bar { flex: 1; height: 2px; background: var(--line); border-radius: 2px; overflow: hidden; }
+  .show__bar span { display: block; height: 100%; width: 0; background: var(--gold); }
+  .show__bar span.is-run { width: 100%; transition: width var(--dur, 6s) linear; }
 
   @media (max-width: 980px) {
     .hero__grid { grid-template-columns: 1fr; }
-    .hero__visual { max-width: 520px; padding-left: 1.5rem; }
-    .hero__chip { right: 0.5rem; }
+    .show { max-width: 620px; }
   }
   @media (max-width: 700px) {
     .search { grid-template-columns: 1fr 1fr; border-radius: 22px; padding: 0.5rem; }
@@ -381,22 +427,11 @@ const websiteSchema = {
     .search__f:nth-child(2) { border-right: 0; }
     .search__f:nth-child(3) { grid-column: 1 / -1; border-top: 1px solid var(--line); }
     .search .btn { grid-column: 1 / -1; border-radius: 16px; }
-    .hero__frame { border-radius: 180px 180px var(--radius) var(--radius); }
-    .spot__price small { display: none; }
-  }
-
-  /* STATS */
-  .stats { border-block: 1px solid var(--line); }
-  .stats__row { display: grid; grid-template-columns: repeat(4, 1fr); }
-  .stats__row > div { display: grid; gap: 0.35rem; padding: 2rem 1.5rem; border-left: 1px solid var(--line); }
-  .stats__row > div:first-child { border-left: 0; padding-left: 0; }
-  .stats strong { font: 400 clamp(2rem, 3.6vw, 2.8rem)/1 var(--font-display); color: var(--navy); letter-spacing: -0.03em; }
-  .stats span { font: 600 0.72rem/1.3 var(--font-head); text-transform: uppercase; letter-spacing: 0.14em; color: var(--muted); }
-  @media (max-width: 760px) {
-    .stats__row { grid-template-columns: 1fr 1fr; }
-    .stats__row > div { padding: 1.4rem 1rem; }
-    .stats__row > div:nth-child(3) { border-left: 0; padding-left: 0; }
-    .stats__row > div:nth-child(n + 3) { border-top: 1px solid var(--line); }
+    .hero__trust { gap: 1.25rem; }
+    .show__stack, .show__nav { margin-right: 5%; }
+    .show__cap { padding: 0.95rem 1.1rem 1.1rem; }
+    .show__stack { aspect-ratio: 4 / 4.2; }
+    .show__backdrop { border-radius: 180px 180px var(--radius) var(--radius); }
   }
 
   .featured { grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); row-gap: clamp(2.5rem, 4vw, 3.5rem); }
@@ -491,6 +526,45 @@ const websiteSchema = {
 </style>
 
 <script>
+  // Hero showcase: stacked cards that rotate every 6 s (paused on hover/focus, off with reduced motion)
+  const show = document.querySelector<HTMLElement>('[data-show]');
+  const cards = show ? [...show.querySelectorAll<HTMLAnchorElement>('.show__card')] : [];
+  if (show && cards.length > 1) {
+    const DUR = 6000;
+    const bar = show.querySelector<HTMLElement>('[data-bar]')!;
+    const cur = show.querySelector<HTMLElement>('[data-cur]')!;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let i = 0, timer = 0, paused = false;
+    show.style.setProperty('--dur', `${DUR}ms`);
+    const render = (prev?: number) => {
+      cards.forEach((c, n) => {
+        const d = (n - i + cards.length) % cards.length;
+        c.className = 'show__card ' + (n === prev ? 'is-out' : d === 0 ? 'is-0' : d === 1 ? 'is-1' : d === 2 ? 'is-2' : 'is-x');
+        c.tabIndex = d === 0 ? 0 : -1;
+      });
+      if (prev !== undefined) setTimeout(() => { if (cards[prev].classList.contains('is-out')) render(); }, 700);
+      cur.textContent = String(i + 1).padStart(2, '0');
+      bar.classList.remove('is-run'); void bar.offsetWidth;
+      if (!paused && !still) bar.classList.add('is-run');
+    };
+    const go = (n: number) => { const prev = i; i = (n + cards.length) % cards.length; render(n > prev || (prev === cards.length - 1 && i === 0) ? prev : undefined); schedule(); };
+    const schedule = () => { clearTimeout(timer); if (!paused && !still) timer = window.setTimeout(() => go(i + 1), DUR); };
+    show.querySelector('[data-next]')?.addEventListener('click', () => go(i + 1));
+    show.querySelector('[data-prev]')?.addEventListener('click', () => go(i - 1));
+    const pause = (v: boolean) => {
+      paused = v;
+      if (v) { clearTimeout(timer); bar.classList.remove('is-run'); } else { render(); schedule(); }
+    };
+    show.addEventListener('mouseenter', () => pause(true));
+    show.addEventListener('mouseleave', () => pause(false));
+    show.addEventListener('focusin', () => pause(true));
+    show.addEventListener('focusout', () => pause(false));
+    let x0 = 0;
+    show.addEventListener('touchstart', (e) => (x0 = e.touches[0].clientX), { passive: true });
+    show.addEventListener('touchend', (e) => { const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 45) go(dx < 0 ? i + 1 : i - 1); });
+    render(); schedule();
+  }
+
   document.querySelector('[data-search]')?.addEventListener('submit', (e) => {
     const f = e.currentTarget as HTMLFormElement;
     // drop empty params for clean, shareable URLs

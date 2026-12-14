@@ -97,12 +97,12 @@ const mapSrc = p.mapQuery ? `https://maps.google.com/maps?q=${encodeURIComponent
   </section>
 
   <section class="container gallery" data-gallery>
-    <button class="gallery__main" type="button" data-open="0" aria-label="View photos" disabled={p.images.length === 0}><PropertyMedia property={p} eager /></button>
+    <button class="gallery__main" type="button" data-open="0" aria-label="View photos" disabled={p.images.length === 0}><PropertyMedia property={p} eager variant="hero" /></button>
     {p.images.length > 1 && (
       <div class="gallery__thumbs">
         {p.images.slice(1, 5).map((_, i) => (
           <button type="button" data-open={i + 1} aria-label={`View photo ${i + 2}`}>
-            <PropertyMedia property={p} index={i + 1} />
+            <PropertyMedia property={p} index={i + 1} variant="thumb" />
             {i === 3 && p.images.length > 5 && <span class="gallery__more">+{p.images.length - 5} more</span>}
           </button>
         ))}
