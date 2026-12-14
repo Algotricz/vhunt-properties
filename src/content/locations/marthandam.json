@@ -1,8 +1,8 @@
 {
   "name": "Marthandam",
   "headline": "Land for sale in Marthandam",
-  "seoTitle": "Land for Sale in Marthandam | V Hunt Properties",
-  "seoDescription": "Looking for land or a house in Marthandam? Share your requirement and budget — we will shortlist matching properties and arrange site visits.",
+  "seoTitle": "Land & House for Sale in Marthandam, Kanyakumari | V Hunt",
+  "seoDescription": "Looking for land, plots or a house in Marthandam, Kanyakumari? Share your budget and size — we shortlist matching properties and arrange site visits.",
   "intro": [
     "Marthandam is one of the busiest commercial towns in western Kanyakumari district, on the main route towards Kerala.",
     "New Marthandam listings are being added. Share your requirement and we will contact you when a matching property is available."
@@ -12,5 +12,9 @@
   ],
   "order": 4,
   "image": "",
-  "imageAlt": ""
+  "imageAlt": "",
+  "nameTa": "மார்த்தாண்டம்",
+  "aliases": [
+    "Marthandom"
+  ]
 }

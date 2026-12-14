@@ -6,9 +6,9 @@ import settings from '../content/settings/site.json';
 
 const fixed = {
   areaServed: ['Nagercoil', 'Palugal', 'Kiliyoor', 'Marthandam', 'Kanyakumari District', 'Tamil Nadu–Kerala border'],
-  defaultTitle: 'Land & Houses in Kanyakumari | V Hunt Properties',
+  defaultTitle: 'Plots & Land for Sale in Nagercoil, Kanyakumari | V Hunt Properties',
   defaultDescription:
-    'Discover lands, residential plots and houses for sale in Nagercoil, Marthandam and Kanyakumari. Explore properties and book your site visit.',
+    'Residential plots, land and independent houses for sale in Nagercoil, Marthandam and across Kanyakumari district. Prices per cent, real photos, site visits.',
 };
 
 type Settings = typeof settings;

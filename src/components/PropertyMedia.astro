@@ -7,6 +7,7 @@
  */
 import Icon from './Icon.astro';
 import type { Property } from '../data/properties';
+import { coverOf, galleryOf } from '../lib/seo';
 interface Props {
   property: Property;
   eager?: boolean;
@@ -14,9 +15,11 @@ interface Props {
   class?: string;
   /** card (default) | hero | thumb (no mark) | plain (no frame, e.g. full-screen viewer) */
   variant?: 'card' | 'hero' | 'thumb' | 'plain';
+  /** cover = landscape creative (default); gallery = real site photos (property page) */
+  source?: 'cover' | 'gallery';
 }
-const { property: p, eager = false, index = 0, class: cls, variant = 'card' } = Astro.props;
-const img = p.images[index];
+const { property: p, eager = false, index = 0, class: cls, variant = 'card', source = 'cover' } = Astro.props;
+const img = source === 'gallery' ? galleryOf(p)[index] : coverOf(p);
 const seed = [...p.id].reduce((a, c) => a + c.charCodeAt(0), 0);
 const loading = eager ? 'eager' : 'lazy';
 ---
@@ -28,7 +31,7 @@ const loading = eager ? 'eager' : 'lazy';
       <img class="pf__bg" src={img.src} alt="" aria-hidden="true" loading={loading} decoding="async" />
       <img class="pm pf__img" src={img.src} alt={img.alt || p.title} loading={loading} fetchpriority={eager ? 'high' : 'auto'} decoding="async" width="1600" height="1067" />
       <span class="pf__frame" aria-hidden="true"></span>
-      {variant !== 'thumb' && (
+      {source === 'gallery' && variant === 'card' && (
         <span class="pf__mark" aria-hidden="true"><img src="/favicon-32.png" alt="" width="16" height="16" />V Hunt</span>
       )}
     </div>

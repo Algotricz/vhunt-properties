@@ -11,11 +11,12 @@ import { PROPERTIES, sortLatest, byLocation } from '../data/properties';
 import { LOCATIONS } from '../data/locations';
 import { SITE, waLink } from '../data/site';
 import { inr, priceLabel } from '../lib/format';
+import { coverOf } from '../lib/seo';
 
 const featured = sortLatest(PROPERTIES.filter((p) => p.featured));
 // Hero showcase: available listings, ones with photos and priority sales first
 const slides = sortLatest(PROPERTIES.filter((p) => p.availability !== 'sold'))
-  .sort((a, b) => Number(b.images.length > 0) - Number(a.images.length > 0) || Number(!!b.urgent) - Number(!!a.urgent))
+  .sort((a, b) => Number(!!coverOf(b)) - Number(!!coverOf(a)) || Number(!!b.urgent) - Number(!!a.urgent))
   .slice(0, 5);
 const posts = (await getCollection('blog', (p) => !p.data.draft)).sort((a, b) => +b.data.pubDate - +a.data.pubDate).slice(0, 3);
 const count = (c: string) => PROPERTIES.filter((p) => p.category === c).length;
@@ -346,6 +347,20 @@ const websiteSchema = {
     </div>
   </section>
 
+  <!-- AREA GUIDE (search-friendly text) -->
+  <section class="section section--soft area-guide">
+    <div class="container area-guide__in">
+      <div>
+        <p class="eyebrow">Kanyakumari district real estate</p>
+        <h2>Plots, land &amp; houses for sale across <em>Kanyakumari</em></h2>
+      </div>
+      <div class="area-guide__text">
+        <p>V Hunt Properties lists residential plots, land and independent houses for sale in <a href="/locations/nagercoil">Nagercoil (நாகர்கோவில்)</a>, <a href="/locations/marthandam">Marthandam</a>, <a href="/locations/kiliyoor">Kiliyoor (Killiyoor)</a>, <a href="/locations/palugal">Palugal near Parassala</a> and other parts of Kanyakumari (Kanniyakumari) district, Tamil Nadu. Land here is priced <strong>per cent</strong> — 1 cent is 435.6 sq. ft. — so every listing shows the price per cent, the total and the size in square feet.</p>
+        <p>Looking for a plot to build your own house, a ready independent house, or land as an investment? <a href="/properties/land">Browse plots and land</a>, <a href="/properties/houses">see houses for sale</a> or use the <a href="/land-price-calculator">land price calculator</a>. Owners can <a href="/sell-property">list land or a house for sale</a> — we market it online and handle enquiries and site visits.</p>
+      </div>
+    </div>
+  </section>
+
   <CtaBand />
 </Base>
 
@@ -379,13 +394,14 @@ const websiteSchema = {
   .hero__trust span { font: 600 0.68rem/1.3 var(--font-head); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
 
   /* Showcase */
-  .show { position: relative; padding: 2.5rem 0 0 0; }
+  .show { position: relative; padding: 2.5rem 0 0 0; container-type: inline-size; }
   .show__backdrop { position: absolute; top: 0; right: -4%; width: 78%; height: 86%; border-radius: 260px 260px var(--radius-lg) var(--radius-lg); overflow: hidden; background: var(--ivory); opacity: 0.95; }
   .show__backdrop img { width: 100%; height: 100%; object-fit: cover; }
   .show__chip { position: absolute; top: 0.5rem; left: 0; z-index: 5; display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.55rem 0.95rem; background: var(--white); border: 1px solid var(--line); border-radius: 999px; font: 650 0.78rem/1 var(--font-head); color: var(--ink); box-shadow: var(--shadow); }
   .show__chip .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success); box-shadow: 0 0 0 4px rgba(21, 128, 61, 0.15); animation: pulse 2.2s infinite; }
   @keyframes pulse { 50% { box-shadow: 0 0 0 7px rgba(21, 128, 61, 0.05); } }
-  .show__stack { position: relative; aspect-ratio: 5 / 4.4; margin-right: 8%; }
+  /* media area is exactly 16:9 (the cover size) + the caption strip */
+  .show__stack { position: relative; height: calc(92cqw * 9 / 16 + 8.4rem); margin-right: 8%; }
   .show__card {
     position: absolute; inset: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; border-radius: var(--radius-lg); overflow: hidden; text-decoration: none; color: #fff; background: var(--navy-900);
     box-shadow: 0 40px 70px -35px rgba(5, 26, 49, 0.65); transform-origin: 70% 100%;
@@ -430,7 +446,7 @@ const websiteSchema = {
     .hero__trust { gap: 1.25rem; }
     .show__stack, .show__nav { margin-right: 5%; }
     .show__cap { padding: 0.95rem 1.1rem 1.1rem; }
-    .show__stack { aspect-ratio: 4 / 4.2; }
+    .show__stack { height: calc(95cqw * 9 / 16 + 7.4rem); }
     .show__backdrop { border-radius: 180px 180px var(--radius) var(--radius); }
   }
 
@@ -504,6 +520,12 @@ const websiteSchema = {
   .post p { color: var(--muted); font-size: 0.95rem; margin: 0 0 0.6rem; }
   .post .link-arrow { justify-self: start; }
   .post:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+
+  /* AREA GUIDE */
+  .area-guide__in { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: clamp(2rem, 5vw, 4rem); align-items: start; }
+  .area-guide__text p { color: var(--body); font-size: 1.02rem; }
+  .area-guide__text a { color: var(--navy); font-weight: 600; }
+  @media (max-width: 900px) { .area-guide__in { grid-template-columns: 1fr; gap: 0.5rem; } }
 
   /* FAQ / CONTACT */
   .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2.5rem, 6vw, 5rem); align-items: start; }

@@ -16,7 +16,7 @@ export const GET: APIRoute = async ({ site }) => {
 
   const body = `# ${SITE.name}
 
-> ${SITE.name} (${SITE.tagline}) is a real estate service in Kanyakumari district, Tamil Nadu, India. It lists residential land, plots and independent houses for sale in ${SITE.areaServed.join(', ')}, arranges site visits for buyers, and markets properties for owners who want to sell. Phone/WhatsApp: ${SITE.phoneDisplay}. Languages: Tamil, English, Malayalam.
+> ${SITE.name} (${SITE.tagline}) is a real estate service in Kanyakumari (Kanniyakumari) district, Tamil Nadu, India. It lists residential land, plots and independent houses for sale in ${SITE.areaServed.join(', ')}, arranges site visits for buyers, and markets properties for owners who want to sell. Phone/WhatsApp: ${SITE.phoneDisplay}. Languages: Tamil, English, Malayalam.
 
 Key facts:
 - Business type: real estate agent / property marketing (buy and sell land and houses)
@@ -31,7 +31,7 @@ Key facts:
 ${live.map((p) => `- [${p.title}](${u(`/properties/${p.slug}`)}): ${p.id}, ${getLocation(p.location)?.name ?? p.locality}, ${p.sizeCents ? `${p.sizeCents} cents, ` : ''}${p.bedrooms ? `${p.bedrooms} bedrooms, ` : ''}${price(p)}${p.negotiable ? ' (negotiable)' : ''}`).join('\n')}
 
 ## Locations
-${LOCATIONS.map((l) => `- [${l.headline}](${u(`/locations/${l.slug}`)}): ${l.intro[0] ?? ''}`).join('\n')}
+${LOCATIONS.map((l) => `- [${l.headline}](${u(`/locations/${l.slug}`)})${[l.nameTa, ...(l.aliases || [])].filter(Boolean).length ? ` (also: ${[l.nameTa, ...(l.aliases || [])].filter(Boolean).join(', ')})` : ''}: ${l.intro[0] ?? ''}`).join('\n')}
 
 ## For property owners
 - [Sell your land or house](${u('/sell-property')}): list a property in Kanyakumari district with ${SITE.name}

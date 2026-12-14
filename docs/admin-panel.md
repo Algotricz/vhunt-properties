@@ -13,7 +13,7 @@ Open it at **https://<your-domain>/admin**.
 
 | Section | What it controls |
 | --- | --- |
-| Properties | Add / edit / delete, **upload photos** (drag or arrows to reorder, first = cover), prices, sizes, landmarks, video, brochure, map, homepage, draft |
+| Properties | Add / edit / delete, a **landscape cover creative** (1600 × 900, shown on cards, the homepage and social shares) and **site photos** (shown in the property page gallery) (drag or arrows to reorder, first = cover), prices, sizes, landmarks, video, brochure, map, homepage, draft |
 | Locations | Location pages, area photo, Google title and description |
 | Site settings | Phone, WhatsApp, email, address, socials, **homepage hero photo**, about photo |
 

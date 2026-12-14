@@ -103,7 +103,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--navy-700); box-s
 .drop.over, .drop:hover { border-color: var(--navy-700); color: var(--navy-700); }
 .drop strong { display: block; color: var(--navy); margin-bottom: 0.2rem; }
 .single { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; }
-.single__img { width: 160px; aspect-ratio: 16 / 10; border-radius: var(--r-sm); background: var(--line) center / cover no-repeat; border: 1px solid var(--border); }
+.single__img { width: 240px; aspect-ratio: 16 / 9; border-radius: var(--r-sm); background: var(--line) center / cover no-repeat; border: 1px solid var(--border); }
 
 /* Save bar */
 .savebar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(8px); border-top: 1px solid var(--border); padding: 0.7rem 1rem calc(0.7rem + env(safe-area-inset-bottom)); }

@@ -13,8 +13,8 @@ const itemList = {
   itemListElement: items.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: new URL('/properties/' + p.slug, Astro.site).href, name: p.title })),
 };
 ---
-<Base title="House for Sale in Kanyakumari | Independent Houses | V Hunt Properties" description="Independent houses for sale in Kiliyoor and across Kanyakumari district. See bedrooms, plot size and built-up area, then book a site visit." schema={[breadcrumbs(Astro.site, [{ label: 'Properties', href: '/properties' }, { label: 'Houses', href: '/properties/houses' }]), itemList]}>
-  <PageHero title="Independent houses for sale" lead="Ready homes with land across Kanyakumari district." crumbs={[{ label: 'Properties', href: '/properties' }, { label: 'Houses' }]} />
+<Base title="Independent House for Sale in Nagercoil & Kanyakumari | V Hunt" description="Independent houses for sale in Kiliyoor and across Kanyakumari district. See bedrooms, plot size and built-up area, then book a site visit." schema={[breadcrumbs(Astro.site, [{ label: 'Properties', href: '/properties' }, { label: 'Houses', href: '/properties/houses' }]), itemList]}>
+  <PageHero title="Independent houses for sale in Kanyakumari" lead="Ready homes with land across Kanyakumari district." crumbs={[{ label: 'Properties', href: '/properties' }, { label: 'Houses' }]} />
   <Listings category={category} />
   <CtaBand title="Can't find the right property?" />
 </Base>

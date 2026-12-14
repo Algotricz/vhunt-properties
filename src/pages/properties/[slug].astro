@@ -10,12 +10,14 @@ import { SITE, waLink } from '../../data/site';
 import { inr, inrFull, priceLabel, sqft, categoryLabel } from '../../lib/format';
 import { breadcrumbs } from '../../lib/schema';
 import FaqBlock from '../../components/FaqBlock.astro';
-import { faqSchema, propertyAnswer, propertyFaqs, displayDate } from '../../lib/seo';
+import { faqSchema, propertyAnswer, propertyFaqs, displayDate, coverOf, galleryOf, autoTitle, autoDescription } from '../../lib/seo';
 
 // Rendered on request from the live data, so new listings work without a rebuild.
 const p = PROPERTIES.find((x) => x.slug === Astro.params.slug) as Property | undefined;
 if (!p) return Astro.rewrite('/404');
 const loc = getLocation(p.location)!;
+const cover = coverOf(p);
+const gallery = galleryOf(p);
 const url = new URL(`/properties/${p.slug}`, Astro.site).href;
 const catHref = p.category === 'house' ? '/properties/houses' : '/properties/land';
 const catName = p.category === 'house' ? 'Houses' : 'Land';
@@ -39,7 +41,7 @@ const listing = {
   url,
   datePosted: p.listedAt,
   identifier: p.id,
-  image: p.images.length ? p.images.map((i) => new URL(i.src, Astro.site).href) : undefined,
+  image: [cover, ...p.images].filter(Boolean).length ? [...new Set([cover?.src, ...p.images.map((i) => i.src)].filter(Boolean) as string[])].map((src) => new URL(src, Astro.site).href) : undefined,
   about: {
     '@type': p.category === 'house' ? 'SingleFamilyResidence' : 'Place',
     name: p.title,
@@ -54,17 +56,18 @@ const listing = {
 const answer = propertyAnswer(p, loc);
 const faqs = propertyFaqs(p, loc);
 const updated = p.updatedAt || p.listedAt;
-const seoTitle = `${p.title}${/sale/i.test(p.title) ? '' : ' for Sale'} | ${p.priceTotal ? inr(p.priceTotal) : p.pricePerCent ? `${inr(p.pricePerCent)}/cent` : 'Price on request'}`;
+const seoTitle = p.seoTitle || autoTitle(p);
+const seoDesc = p.seoDescription || autoDescription(p, loc);
 (listing as Record<string, unknown>).dateModified = updated;
 (listing as Record<string, unknown>).mainEntityOfPage = url;
 const mapSrc = p.mapQuery ? `https://maps.google.com/maps?q=${encodeURIComponent(p.mapQuery)}&z=15&output=embed` : null;
 ---
 <Base
-  title={`${seoTitle} | V Hunt Properties`}
-  description={desc}
-  image={p.images[0]?.src}
+  title={`${seoTitle} | V Hunt`}
+  description={seoDesc}
+  image={cover?.src}
   waText={waText}
-  imageAlt={p.images[0]?.alt}
+  imageAlt={cover?.alt}
   schema={[listing, faqSchema(faqs), breadcrumbs(Astro.site, [{ label: 'Properties', href: '/properties' }, { label: catName, href: catHref }, { label: p.title, href: `/properties/${p.slug}` }])]}
 >
   <section class="pd-top">
@@ -97,38 +100,38 @@ const mapSrc = p.mapQuery ? `https://maps.google.com/maps?q=${encodeURIComponent
   </section>
 
   <section class="container gallery" data-gallery>
-    <button class="gallery__main" type="button" data-open="0" aria-label="View photos" disabled={p.images.length === 0}><PropertyMedia property={p} eager variant="hero" /></button>
-    {p.images.length > 1 && (
+    <button class="gallery__main" type="button" data-open="0" aria-label="View photos" disabled={gallery.length === 0}><PropertyMedia property={p} eager variant="hero" source="gallery" /></button>
+    {gallery.length > 1 && (
       <div class="gallery__thumbs">
-        {p.images.slice(1, 5).map((_, i) => (
+        {gallery.slice(1, 5).map((_, i) => (
           <button type="button" data-open={i + 1} aria-label={`View photo ${i + 2}`}>
-            <PropertyMedia property={p} index={i + 1} variant="thumb" />
-            {i === 3 && p.images.length > 5 && <span class="gallery__more">+{p.images.length - 5} more</span>}
+            <PropertyMedia property={p} index={i + 1} variant="thumb" source="gallery" />
+            {i === 3 && gallery.length > 5 && <span class="gallery__more">+{gallery.length - 5} more</span>}
           </button>
         ))}
       </div>
     )}
     <div class="gallery__tools">
-      {p.images.length > 0 && <button class="btn btn--sm btn--white" type="button" data-open="0"><Icon name="grid" size={16} />{p.images.length} photo{p.images.length === 1 ? '' : 's'}</button>}
+      {gallery.length > 0 && <button class="btn btn--sm btn--white" type="button" data-open="0"><Icon name="grid" size={16} />{gallery.length} photo{gallery.length === 1 ? '' : 's'}</button>}
       <button class="btn btn--sm btn--white" type="button" data-share data-title={p.title}><Icon name="share" size={16} />Share</button>
     </div>
   </section>
 
-  {p.images.length > 0 && (
+  {gallery.length > 0 && (
     <dialog class="lb" data-lightbox aria-label={`${p.title} photos`}>
       <div class="lb__bar">
-        <span data-lb-count>1 / {p.images.length}</span>
+        <span data-lb-count>1 / {gallery.length}</span>
         <button type="button" class="lb__x" data-lb-close aria-label="Close"><Icon name="close" size={22} /></button>
       </div>
       <div class="lb__stage">
         <button type="button" class="lb__nav" data-lb-prev aria-label="Previous photo"><Icon name="arrow" size={22} /></button>
         <figure>
-          <img data-lb-img src={p.images[0].src} alt={p.images[0].alt} />
-          <figcaption data-lb-cap>{p.images[0].alt}</figcaption>
+          <img data-lb-img src={gallery[0].src} alt={gallery[0].alt} />
+          <figcaption data-lb-cap>{gallery[0].alt}</figcaption>
         </figure>
         <button type="button" class="lb__nav lb__nav--next" data-lb-next aria-label="Next photo"><Icon name="arrow" size={22} /></button>
       </div>
-      <script type="application/json" data-lb-data set:html={JSON.stringify(p.images)} />
+      <script type="application/json" data-lb-data set:html={JSON.stringify(gallery)} />
     </dialog>
   )}
 

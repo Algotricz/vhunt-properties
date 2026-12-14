@@ -108,3 +108,53 @@ export const SELLER_FAQS: QA[] = [
 export const imageUrls = (p: Property, site: URL | undefined) => p.images.map((i) => new URL(i.src, site).href);
 
 export const categoryWord = (p: Property) => categoryLabel(p.category);
+
+/* ───────────── Cover creative vs. site photos ───────────── */
+
+/** Landscape cover creative for cards, homepage and social shares (falls back to the first site photo). */
+export function coverOf(p: Property): { src: string; alt: string } | undefined {
+  if (p.cover) return { src: p.cover, alt: p.coverAlt || autoAlt(p) };
+  const first = p.images[0];
+  return first ? { src: first.src, alt: first.alt || autoAlt(p) } : undefined;
+}
+
+/** Real site photos for the property page gallery (falls back to the cover if none yet). */
+export function galleryOf(p: Property): { src: string; alt: string }[] {
+  if (p.images.length) return p.images.map((i, n) => ({ src: i.src, alt: i.alt || `${autoAlt(p)} — photo ${n + 1}` }));
+  const c = coverOf(p);
+  return c ? [c] : [];
+}
+
+export const autoAlt = (p: Property) => `${p.title} — ${p.category === 'house' ? 'house' : 'land'} for sale in ${p.locality}, Kanyakumari`;
+
+/* ───────────── Keyword-led titles and descriptions ───────────── */
+
+const cents = (n: number) => `${n} Cent${n === 1 ? '' : 's'}`;
+const priceShort = (p: Property) =>
+  p.priceTotal ? inr(p.priceTotal) : p.pricePerCent ? `${inr(p.pricePerCent)}/cent` : 'Price on Request';
+
+/** e.g. "40 Cents Plot for Sale in Palugal, Kanyakumari | ₹1.5 crore" — matches how buyers search. */
+export function autoTitle(p: Property) {
+  const place = p.locality.split(',')[0].trim();
+  const what =
+    p.category === 'house'
+      ? `${p.bedrooms ? `${p.bedrooms} BHK ` : ''}Independent House`
+      : p.category === 'commercial' ? `${p.sizeCents ? cents(p.sizeCents) + ' ' : ''}Commercial Land` : `${p.sizeCents ? cents(p.sizeCents) + ' ' : ''}Residential Plot`;
+  return `${what} for Sale in ${place}, Kanyakumari | ${priceShort(p)}`;
+}
+
+export function autoDescription(p: Property, loc?: Location) {
+  const size = [p.sizeCents && `${p.sizeCents} cents (${sqft(p.sizeCents)} sq. ft.)`, p.bedrooms && `${p.bedrooms} bedrooms`].filter(Boolean).join(', ');
+  const price = p.pricePerCent ? `${inr(p.pricePerCent)} per cent` : p.priceTotal ? inr(p.priceTotal) : 'price on request';
+  const near = p.landmarks.slice(0, 2).join(' & ');
+  // Add pieces only while they fit in ~158 characters, so Google never shows a cut-off word.
+  const parts = [
+    `${p.category === 'house' ? 'House' : 'Land'} for sale in ${whereOf(p, loc)}, Kanyakumari: ${size}${size ? ', ' : ''}${price}${p.negotiable ? ' (negotiable)' : ''}.`,
+    near && `Near ${near}.`,
+    'Book a site visit.',
+    p.id + '.',
+  ].filter(Boolean) as string[];
+  let out = '';
+  for (const part of parts) if ((out + ' ' + part).trim().length <= 158) out = (out + ' ' + part).trim();
+  return out;
+}

@@ -23,3 +23,18 @@
 5. **Consistent business details everywhere**: use the same name, phone and address on Instagram, Facebook, JustDial, Sulekha, 99acres, MagicBricks and Housing.com. Link each profile to the website.
 6. **Keep listings fresh**: real photos, exact map pins (`lat,lng`), and a correct status (mark sold properties as *Sold*). Updated listings are re-indexed automatically.
 7. **Content**: publish one useful guide a month (area guides, price explainers, seller tips). Have an advocate review legal topics before publishing.
+
+## Keywords used (and where)
+
+Buyers in this region search in the language of local listings: **"N cent(s) plot for sale in {place}"**, **"land for sale in {place} per cent"**, **"house for sale in {place}, Kanyakumari"**. They also use the spelling **Kanniyakumari** and other local spellings (Killiyoor, Palukal).
+
+| Page | Main phrases |
+| --- | --- |
+| Home | plots / land for sale in Nagercoil, Kanyakumari; houses; per cent; Marthandam; Kanniyakumari |
+| /properties/land | plots & land for sale in Nagercoil, Kanyakumari, price per cent |
+| /properties/houses | independent house for sale in Nagercoil & Kanyakumari |
+| Each property | automatic title: "{size} Cents Residential Plot for Sale in {place}, Kanyakumari \| {price}" or "{n} BHK Independent House for Sale in {place}, Kanyakumari \| {price}". The admin can override it under *Google & AI search* |
+| Each location | "Land & Plots for Sale in {place} \| Price per Cent", plus the Tamil name and other spellings shown on the page and in the structured data |
+| Sell page | sell land or house in Nagercoil & Kanyakumari, list your property |
+
+When adding a listing, put 2–4 real search phrases in **Search phrases** (e.g. "plot for sale near Scott Christian College"), and use those words naturally in the title and description. Don't repeat phrases; write for people.

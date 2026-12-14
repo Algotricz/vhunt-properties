@@ -57,10 +57,10 @@ const photos = p.images.length;
 
 <style>
   .pc { position: relative; display: flex; flex-direction: column; }
-  .pc__media { position: relative; display: block; text-decoration: none; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--radius); isolation: isolate; }
+  .pc__media { position: relative; display: block; text-decoration: none; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--radius); isolation: isolate; }
   .pc__media :global(.pm) { transition: transform 1.2s var(--ease); }
   .pc:hover .pc__media :global(.pm) { transform: scale(1.045); }
-  .pc__badges { position: absolute; top: 1rem; left: 1rem; display: flex; gap: 0.4rem; z-index: 1; }
+  .pc__badges { position: absolute; top: 1rem; right: 1rem; display: flex; gap: 0.4rem; z-index: 1; }
   .pc__count { position: absolute; bottom: 1rem; right: 1rem; z-index: 1; display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.35rem 0.6rem; border-radius: 999px; background: rgba(15, 26, 43, 0.6); color: #fff; font: 600 0.75rem/1 var(--font-head); backdrop-filter: blur(6px); }
   .pc__body { display: flex; flex-direction: column; flex: 1; padding: 1.25rem 0.15rem 0; }
   .pc__meta { display: flex; justify-content: space-between; gap: 1rem; margin-bottom: 0.55rem; font: 650 0.7rem/1 var(--font-head); letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold-600); }
@@ -83,6 +83,6 @@ const photos = p.images.length;
   :global(.is-list) .pc__body { padding-top: 0.5rem; }
   @media (max-width: 700px) {
     :global(.is-list) .pc { flex-direction: column; gap: 0; }
-    :global(.is-list) .pc__media { width: 100%; aspect-ratio: 4 / 3; min-height: 0; }
+    :global(.is-list) .pc__media { width: 100%; aspect-ratio: 16 / 9; min-height: 0; }
   }
 </style>

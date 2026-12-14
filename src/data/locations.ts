@@ -7,6 +7,8 @@ export interface Location {
   intro: string[];
   keywords: string[];
   order: number;
+  nameTa?: string; // Tamil name, e.g. நாகர்கோவில்
+  aliases?: string[]; // other spellings people search, e.g. Killiyoor
   image?: string;
   imageAlt?: string;
 }
@@ -22,6 +24,8 @@ const build = (entries: [slug: string, d: LocationFile][]): Location[] => entrie
     slug,
     intro: Array.isArray(d.intro) ? d.intro : [],
     keywords: Array.isArray(d.keywords) ? d.keywords : [],
+    aliases: Array.isArray(d.aliases) ? d.aliases.filter(Boolean) : [],
+    nameTa: d.nameTa || undefined,
     order: Number(d.order) || 99,
     image: d.image || undefined,
   }))

@@ -29,7 +29,12 @@ export interface Property {
   landmarks: string[];
   idealFor: string[];
   facts: { label: string; value: string }[]; // confirmed facts only
-  images: { src: string; alt: string }[]; // uploaded via /admin into /public/uploads/
+  cover?: string; // landscape cover creative (16:9) for cards, homepage and social shares
+  coverAlt?: string;
+  images: { src: string; alt: string }[]; // real site photos, shown on the property page
+  seoTitle?: string; // optional Google title override
+  seoDescription?: string; // optional Google description override
+  keywords?: string[]; // search phrases this listing should rank for
   videoUrl?: string; // YouTube embed URL
   brochureUrl?: string;
   mapQuery?: string; // replace with exact coordinates "lat,lng" when collected
@@ -65,6 +70,11 @@ const build = (entries: [slug: string, d: PropertyFile][]): Property[] => entrie
     idealFor: list(d.idealFor),
     facts: list(d.facts),
     images: list(d.images).filter((i) => i && i.src),
+    cover: d.cover || undefined,
+    coverAlt: d.coverAlt || undefined,
+    seoTitle: d.seoTitle || undefined,
+    seoDescription: d.seoDescription || undefined,
+    keywords: list(d.keywords),
     videoUrl: d.videoUrl || undefined,
     brochureUrl: d.brochureUrl || undefined,
     priceNote: d.priceNote || undefined,

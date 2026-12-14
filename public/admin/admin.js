@@ -16,8 +16,12 @@
     { name: 'locality', label: 'Locality / area', type: 'string', required: true, hint: 'e.g. Scott Nagar, Nagercoil' },
     { name: 'listedAt', label: 'Listed on', type: 'date', required: true },
 
-    { section: 'Photos' },
-    { name: 'images', label: 'Photos', type: 'photos', wide: true, hint: 'Drag (or use the arrows) to reorder. The first photo is the cover. Upload real photos of this property only, and describe each one: it helps Google and visitors using screen readers.' },
+    { section: 'Cover image' },
+    { name: 'cover', label: 'Cover image (landscape)', type: 'image', landscape: true, wide: true, hint: 'The designed creative shown on listing cards, the homepage and when the link is shared on WhatsApp/Facebook. Must be landscape — best 1600 × 900 px (16:9). Keep text away from the edges.' },
+    { name: 'coverAlt', label: 'Cover description', type: 'string', wide: true, hint: 'Describe it in words people search, e.g. "40 cents residential land for sale in Palugal, Kanyakumari". Left empty, one is written automatically.' },
+
+    { section: 'Site photos' },
+    { name: 'images', label: 'Site photos', type: 'photos', wide: true, hint: 'Real photos of the property: road, plot boundary, front view, rooms. They appear in the gallery on the property page. Drag (or use the arrows) to reorder, and describe each one — it helps Google and visitors using screen readers.' },
 
     { section: 'Price & size' },
     { name: 'priceTotal', label: 'Total price (₹)', type: 'money', hint: 'Full rupees, no commas. 6500000 = ₹65 lakh' },
@@ -42,6 +46,11 @@
     { name: 'brochureUrl', label: 'Brochure (PDF)', type: 'file', accept: 'application/pdf', wide: true },
     { name: 'mapQuery', label: 'Map location', type: 'string', wide: true, hint: 'Exact "lat,lng" (e.g. 8.1833,77.4119) or a place name' },
 
+    { section: 'Google & AI search (optional)' },
+    { name: 'seoTitle', label: 'Google title', type: 'string', wide: true, max: 65, hint: 'Leave empty to use the automatic title, e.g. "40 Cents Residential Plot for Sale in Palugal, Kanyakumari | ₹1.5 crore".' },
+    { name: 'seoDescription', label: 'Google description', type: 'text', wide: true, max: 160, hint: 'Leave empty for an automatic one (size, price per cent, landmarks, ID).' },
+    { name: 'keywords', label: 'Search phrases', type: 'list', item: 'string', addLabel: 'Add phrase', wide: true, hint: 'How buyers would search for this, e.g. "plot for sale near Scott Christian College", "land for sale in Nagercoil per cent".' },
+
     { section: 'Visibility' },
     { name: 'featured', label: 'Show on homepage', type: 'bool', default: false },
     { name: 'urgent', label: 'Priority sale badge', type: 'bool', default: false },
@@ -52,6 +61,8 @@
     { section: 'Location' },
     { name: 'name', label: 'Name', type: 'string', required: true, hint: 'The web address is made from this the first time you save.' },
     { name: 'order', label: 'Display order', type: 'int', default: 10, hint: 'Lower numbers show first.' },
+    { name: 'nameTa', label: 'Name in Tamil', type: 'string', hint: 'e.g. நாகர்கோவில் — helps Tamil searches.' },
+    { name: 'aliases', label: 'Other spellings', type: 'list', item: 'string', addLabel: 'Add spelling', wide: true, hint: 'Spellings people also use, e.g. Killiyoor for Kiliyoor, Palukal for Palugal.' },
     { name: 'headline', label: 'Page heading', type: 'string', required: true, wide: true },
     { name: 'image', label: 'Photo', type: 'image', wide: true, hint: 'A real photo of the area (landmark, street, view).' },
     { name: 'imageAlt', label: 'Photo description', type: 'string', wide: true },
@@ -282,15 +293,22 @@
         const isImg = f.type === 'image';
         const preview = h('div', { class: 'single' });
         const draw = () => {
-          preview.replaceChildren(
+          preview.replaceChildren(...[
             isImg ? h('div', { class: 'single__img', style: url ? `background-image:url("${encodeURI(url)}")` : '' }) : (url ? h('a', { href: url, target: '_blank', rel: 'noopener' }, 'Open current file') : h('span', { class: 'hint' }, 'No file yet')),
             h('button', { type: 'button', class: 'btn btn--sm', onclick: choose }, url ? 'Replace' : isImg ? 'Upload photo' : 'Upload PDF'),
             url ? h('button', { type: 'button', class: 'btn btn--sm btn--danger', onclick: () => { url = ''; markDirty(); draw(); } }, 'Remove') : null,
-          );
+          ].filter(Boolean));
         };
         async function choose() {
           const [file] = await pickFiles(isImg ? 'image/*' : f.accept, false);
           if (!file) return;
+          if (f.landscape) {
+            try {
+              const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+              const ratio = bmp.width / bmp.height; bmp.close?.();
+              if (ratio < 1.3) { toast(`Cover must be landscape (wider than tall). This one is ${ratio < 1 ? 'portrait' : 'almost square'}. Use 1600 × 900 px.`, true); return; }
+            } catch {}
+          }
           preview.querySelector('.btn').textContent = 'Uploading…';
           try { url = await upload(file, ctx.nameHint()); markDirty(); } catch (e) { toast(e.message, true); }
           draw();
@@ -333,7 +351,7 @@
       alt.value = item.alt || '';
       const t = h('div', { class: 'ph', draggable: !item.uploading },
         h('div', { class: 'ph__img', style: item.src ? `background-image:url("${encodeURI(item.src)}")` : '' },
-          i === 0 && !item.uploading ? h('span', { class: 'ph__cover' }, 'Cover') : null,
+          i === 0 && !item.uploading ? h('span', { class: 'ph__cover' }, 'First') : null,
           item.uploading ? h('div', { class: 'ph__busy' }, 'Uploading…') : h('div', { class: 'ph__ctl' },
             h('button', { type: 'button', class: 'icon-btn', title: 'Move left', 'aria-label': 'Move left', disabled: i === 0, onclick: () => move(i, i - 1) }, '←'),
             h('button', { type: 'button', class: 'icon-btn', title: 'Move right', 'aria-label': 'Move right', disabled: i === items.length - 1, onclick: () => move(i, i + 1) }, '→'),
@@ -425,7 +443,7 @@
     state.content = await api('/api/admin/content');
   }
 
-  function cover(p) { return (p.data.images || []).find((i) => i && i.src)?.src; }
+  function cover(p) { return p.data.cover || (p.data.images || []).find((i) => i && i.src)?.src; }
 
   function renderProperties() {
     const all = [...state.content.properties].sort((a, b) => String(b.data.listedAt).localeCompare(String(a.data.listedAt)));

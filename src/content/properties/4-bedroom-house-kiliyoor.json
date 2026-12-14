@@ -1,12 +1,7 @@
 {
   "id": "VH-H001",
   "title": "4 Bedroom Independent House in Kiliyoor",
-  "images": [
-    {
-      "src": "/uploads/gold-r73-lakhs-price-badge.webp",
-      "alt": "4 bedroom independent house in Kiliyoor — front view"
-    }
-  ],
+  "images": [],
   "category": "house",
   "availability": "available",
   "location": "kiliyoor",
@@ -74,5 +69,7 @@
   "featured": true,
   "urgent": true,
   "draft": false,
-  "listedAt": "2026-12-04"
+  "listedAt": "2026-12-04",
+  "cover": "/uploads/gold-r73-lakhs-price-badge.webp",
+  "coverAlt": "4 bedroom independent house in Kiliyoor — front view"
 }

@@ -13,8 +13,8 @@ const itemList = {
   itemListElement: items.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: new URL('/properties/' + p.slug, Astro.site).href, name: p.title })),
 };
 ---
-<Base title="Land for Sale in Nagercoil & Kanyakumari | Residential Plots | V Hunt Properties" description="Residential land and plots for sale in Nagercoil, Palugal and Kanyakumari district. Prices per cent, plot sizes and landmarks. Book a site visit." schema={[breadcrumbs(Astro.site, [{ label: 'Properties', href: '/properties' }, { label: 'Land', href: '/properties/land' }]), itemList]}>
-  <PageHero title="Land & residential plots for sale" lead="Plots for your own home or long-term investment — priced per cent, with sizes in square feet." crumbs={[{ label: 'Properties', href: '/properties' }, { label: 'Land & plots' }]} />
+<Base title="Plots & Land for Sale in Nagercoil, Kanyakumari | Price per Cent" description="Residential land and plots for sale in Nagercoil, Palugal and Kanyakumari district. Prices per cent, plot sizes and landmarks. Book a site visit." schema={[breadcrumbs(Astro.site, [{ label: 'Properties', href: '/properties' }, { label: 'Land', href: '/properties/land' }]), itemList]}>
+  <PageHero title="Residential plots & land for sale in Kanyakumari" lead="Plots for your own home or long-term investment — priced per cent, with sizes in square feet." crumbs={[{ label: 'Properties', href: '/properties' }, { label: 'Land & plots' }]} />
   <Listings category={category} />
   <CtaBand title="Can't find the right property?" />
 </Base>

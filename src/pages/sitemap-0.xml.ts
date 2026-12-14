@@ -2,6 +2,7 @@ import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 import { PROPERTIES } from '../data/properties';
 import { LOCATIONS } from '../data/locations';
+import { coverOf } from '../lib/seo';
 
 // Live sitemap: includes properties and locations as soon as they're saved in /admin.
 const pages = Object.keys(import.meta.glob('./**/*.astro'))
@@ -17,7 +18,9 @@ export const GET: APIRoute = async ({ site }) => {
     ...PROPERTIES.filter((p) => !(p as { draft?: boolean }).draft).map((p) => ({
       path: `/properties/${p.slug}`,
       lastmod: p.updatedAt || p.listedAt,
-      images: p.images.map((i) => ({ loc: new URL(i.src, site).href, title: i.alt || p.title })),
+      images: [coverOf(p), ...p.images].filter((i): i is { src: string; alt: string } => !!i && !!i.src)
+        .filter((i, n, a) => a.findIndex((x) => x.src === i.src) === n)
+        .map((i) => ({ loc: new URL(i.src, site).href, title: i.alt || p.title })),
     })),
     ...LOCATIONS.map((l) => ({ path: `/locations/${l.slug}` })),
     ...posts.map((p) => ({ path: `/blog/${p.id}`, lastmod: (p.data.updatedDate ?? p.data.pubDate).toISOString().slice(0, 10) })),
