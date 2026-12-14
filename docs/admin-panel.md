@@ -1,6 +1,6 @@
 # Admin panel (/admin)
 
-The site uses **Sveltia CMS**, a free, Git-based admin. There is no database: every save becomes a commit in `Algotricz/vhunt-properties`, and Vercel / Cloudflare rebuilds the site in about a minute.
+The site uses **Sveltia CMS**, a free, Git-based admin, with an email + password sign-in. There is no database: every save becomes a commit in `Algotricz/vhunt-properties`, and Vercel / Cloudflare rebuilds the site in about a minute.
 
 Open it at **https://<your-domain>/admin**.
 
@@ -17,20 +17,36 @@ Photos are converted to **WebP and resized to a maximum of 2000 px in the browse
 
 Until a property has photos, its card shows a "Site photos coming soon" placeholder. Until a hero photo is set, the homepage shows an illustration. Upload **real photos of the actual property only**.
 
-## Signing in
+## Signing in (email + password)
 
-### Option A: Access token (works now, best for 1–2 admins)
-1. The admin needs a GitHub account with write access to `Algotricz/vhunt-properties`.
-2. On `/admin`, click **Sign In Using Access Token**. The prompt links to GitHub with the right permissions pre-selected (fine-grained token → this repo → *Contents: Read and write*).
-3. Paste the token. The browser remembers it.
+Admins sign in at `/admin` → **Sign in with email & password**. A small popup asks for the email and password; GitHub accounts are not needed.
 
-### Option B: "Sign In with GitHub" button (recommended for non-technical staff)
-The GitHub button needs a small free auth service:
-1. Deploy **Sveltia CMS Authenticator** (`github.com/sveltia/sveltia-cms-auth`) to Cloudflare Workers, following its README. Create a GitHub OAuth app (or GitHub App) and set `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` and `ALLOWED_DOMAINS`.
-2. In `public/admin/config.yml`, uncomment `base_url:` and set it to the worker URL.
-3. Commit. Staff can then click **Sign In with GitHub**.
+How it works: `/api/cms-auth` (`server/cms-auth-core.js`) checks the email and password, then hands the admin panel a GitHub token that is stored only in the hosting environment. The password is **never stored**. Only a salted PBKDF2 hash is kept, in an environment variable.
 
-Until then, the GitHub button won't work. Use the token sign-in.
+### One-time setup (developer)
+1. **Create the GitHub token.** Go to GitHub → Settings → Developer settings → Fine-grained tokens → *Generate new token*. Use these settings:
+   - Resource owner: **Algotricz**. Repository access: **Only select repositories** → `vhunt-properties`.
+   - Permissions: **Contents → Read and write** (Metadata read-only is added automatically).
+   - Expiry: up to 1 year. Set a reminder to rotate it.
+2. **Add environment variables** in Vercel (Project → Settings → Environment Variables) or Cloudflare Pages:
+
+   | Variable | Value |
+   | --- | --- |
+   | `ADMIN_EMAIL` | `team@vhunt.com` |
+   | `ADMIN_PASSWORD_HASH` | output of `node scripts/hash-password.mjs 'the-password'` |
+   | `CMS_GITHUB_TOKEN` | the token from step 1 |
+   | `SITE_URL` | the live address, e.g. `https://vhuntproperties.com` |
+
+3. **Redeploy.** `SITE_URL` is built into `/admin/config.yml` as the sign-in address, so the popup must open on a domain that is already live. On Vercel, if `SITE_URL` is empty, the project's production `*.vercel.app` address is used.
+
+**To change the password:** run `node scripts/hash-password.mjs 'new-password'`, replace `ADMIN_PASSWORD_HASH` and redeploy. Never commit the password or the hash to the repo.
+
+Developers can still sign in with a personal GitHub token at `/admin?dev`.
+
+Security notes:
+- The login page throttles repeated wrong attempts per IP (8 per 15 minutes) and adds a delay to every failure.
+- It only accepts form posts from its own domain, and it hands the token only to the site's own origin (plus `ALLOWED_ORIGINS`).
+- Anyone with the password can edit the site, so share it only with trusted staff and change it when someone leaves.
 
 ## Adding a property: checklist for the admin
 1. Properties → **New Property**.

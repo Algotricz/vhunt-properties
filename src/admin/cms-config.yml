@@ -1,12 +1,14 @@
 # V Hunt Properties — admin panel (Sveltia CMS). Docs: https://sveltiacms.app/docs
+# Served as /admin/config.yml by src/pages/admin/config.yml.ts (edit this file, not dist/).
 # Every "Save" commits to GitHub; Vercel / Cloudflare then rebuilds the site (about 1 minute).
 backend:
   name: github
   repo: Algotricz/vhunt-properties
   branch: main
-  # For staff logins without GitHub tokens, deploy the Sveltia CMS Authenticator
-  # (Cloudflare Worker) and put its URL here — see docs/admin-panel.md
-  # base_url: https://vhunt-cms-auth.<your-account>.workers.dev
+  # Email + password sign-in: served by /api/cms-auth (server/cms-auth-core.js).
+  # base_url is filled in at build time with the site's own address (SITE_URL).
+  base_url: __AUTH_BASE_URL__
+  auth_endpoint: api/cms-auth
   commit_messages:
     create: 'content: add {{collection}} "{{slug}}"'
     update: 'content: update {{collection}} "{{slug}}"'
