@@ -1,0 +1,1 @@
+const c=document.querySelectorAll("[data-tab]");c.forEach(e=>e.addEventListener("click",()=>{c.forEach(t=>{const a=t===e;t.setAttribute("aria-selected",String(a)),document.getElementById(t.getAttribute("aria-controls")).hidden=!a})}));location.hash==="#enquiry"&&document.querySelector("[data-tab=enq]")?.click();

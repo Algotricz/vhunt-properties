@@ -1,0 +1,6 @@
+app/config.php
+storage/leads/
+storage/ratelimit/
+storage/trash/
+media/*
+!media/.htaccess
